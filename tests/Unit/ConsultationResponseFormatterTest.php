@@ -89,6 +89,17 @@ test('links are never rendered and keep only their text', function (string $mark
     'email autolink' => ['説明 someone@phishing.example'],
 ]);
 
+test('link and image destinations are dropped entirely whatever their scheme or host', function (string $markdown, string $label) {
+    expect(formatResponse($markdown))->toBe("<p>{$label}</p>\n");
+})->with([
+    'https link' => ['[公式サイト](https://example.com)', '公式サイト'],
+    'http link' => ['[HTTPサイト](http://example.com)', 'HTTPサイト'],
+    'javascript link' => ['[危険なリンク](javascript:alert(1))', '危険なリンク'],
+    'data link' => ['[データURL](data:text/html,test)', 'データURL'],
+    'userinfo spoofed host' => ['[偽装URL](https://example.com@evil.test)', '偽装URL'],
+    'external image' => ['![画像](https://example.com/image.png)', '画像'],
+]);
+
 test('images are never rendered and keep only their alt text', function (string $markdown) {
     $html = formatResponse($markdown);
 
