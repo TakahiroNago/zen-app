@@ -19,17 +19,10 @@
             @include('partials.toast', ['message' => session('consultation_rate_limited'), 'type' => 'error'])
         @endif
 
-        <div class="home-art" data-reveal="art">
-            <div class="enso-disc enso-disc-large">
-                <img src="{{ asset('images/logo.webp') }}" alt="" width="720" height="684" decoding="async" fetchpriority="high">
-            </div>
-            <p class="home-art-caption">{{ __('一息ついて、心の声に耳を澄ます') }}</p>
-        </div>
-
         <div class="home-copy">
             <div class="home-intro" data-reveal="eyebrow">
                 <div class="enso-disc enso-disc-icon" aria-hidden="true">
-                    <img src="{{ asset('images/logo.webp') }}" alt="" width="720" height="684" decoding="async" loading="lazy">
+                    <img src="{{ asset('images/logo.webp') }}" alt="" width="720" height="684" decoding="async" fetchpriority="high">
                 </div>
                 <p class="eyebrow">{{ __('今日のあなたへ') }}</p>
             </div>
