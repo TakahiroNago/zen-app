@@ -39,8 +39,11 @@ test('page titles are prefixed to the site name and escaped only once', function
 });
 
 test('private pages are not indexable and expose no open graph metadata', function () {
-    $this->actingAs(User::factory()->create())
-        ->get(route('consultations.index'))
+    $user = User::factory()->create();
+    $consultation = $user->zenConsultations()->create(['concern' => '家族のこと', 'response' => '回答です。']);
+
+    $this->actingAs($user)
+        ->get(route('consultations.show', $consultation->id))
         ->assertOk()
         ->assertSee('<meta name="robots" content="noindex, nofollow, noarchive">', false)
         ->assertDontSee('og:', false)

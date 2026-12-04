@@ -1,7 +1,16 @@
 {{-- Consultation history sidebar: fixed on desktop, a drawer opened from the header on smaller screens. --}}
 
 @php
-    $sidebarHistory = app(App\Services\ConsultationSidebarHistory::class)->page(auth()->user());
+    $sidebarHistoryService = app(App\Services\ConsultationSidebarHistory::class);
+    if (auth()->check()) {
+        $sidebarHistory = $sidebarHistoryService->page(auth()->user());
+        $sidebarConsultations = $sidebarHistory['consultations']
+            ->map(fn (App\Models\ZenConsultation $consultation): array => ['id' => (string) $consultation->id, 'concern' => $consultation->concern])
+            ->all();
+    } else {
+        $sidebarHistory = ['nextOffset' => null, 'limitedByPlan' => false];
+        $sidebarConsultations = $sidebarHistoryService->sessionConsultations(request());
+    }
     $currentConsultationId = (string) request()->route('consultation');
 @endphp
 
@@ -19,17 +28,17 @@
     <h2 class="history-sidebar-heading">{{ __('相談の記録') }}</h2>
 
     <div class="history-sidebar-scroll" data-history-sidebar-scroll>
-        @if ($sidebarHistory['consultations']->isEmpty())
+        @if ($sidebarConsultations === [])
             <p class="history-sidebar-empty">{{ __('まだ相談の記録がありません。') }}</p>
         @else
             <ul class="history-sidebar-list" data-history-sidebar-list>
-                @foreach ($sidebarHistory['consultations'] as $consultation)
+                @foreach ($sidebarConsultations as $consultation)
                     <li>
                         <a
                             class="history-sidebar-link"
-                            href="{{ route('consultations.show', $consultation->id) }}"
-                            @if ((string) $consultation->id === $currentConsultationId) aria-current="page" @endif
-                        >{{ $consultation->concern }}</a>
+                            href="{{ route('consultations.show', $consultation['id']) }}"
+                            @if ($consultation['id'] === $currentConsultationId) aria-current="page" @endif
+                        >{{ $consultation['concern'] }}</a>
                     </li>
                 @endforeach
             </ul>
@@ -43,9 +52,13 @@
                     <span class="history-sidebar-spinner" aria-hidden="true"></span>
                 </div>
             @endif
+            @auth
+                <p class="history-sidebar-limit" data-history-sidebar-limit{{ $sidebarHistory['limitedByPlan'] ? '' : ' hidden' }}>
+                    {{ __('無料会員の履歴表示は直近3か月の50件までです。有料プランで、より多くの履歴を確認できます。') }}
+                    <a href="{{ route('plans') }}">{{ __('有料プランを見る') }}</a>
+                </p>
+            @endauth
         @endif
     </div>
-
-    <a class="history-sidebar-all" href="{{ route('consultations.index') }}">{{ __('すべての記録を見る') }}</a>
 </aside>
 <div class="history-sidebar-backdrop" data-history-sidebar-close></div>

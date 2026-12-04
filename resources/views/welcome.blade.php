@@ -15,6 +15,8 @@
     <section class="home-panel">
         @if (session('status') === 'email-verified')
             @include('partials.toast', ['message' => __('メールアドレスを確認しました。')])
+        @elseif (session('consultation_deleted'))
+            @include('partials.toast', ['message' => __('相談の記録を削除しました。')])
         @endif
         @if (session('consultation_rate_limited'))
             @include('partials.toast', ['message' => session('consultation_rate_limited'), 'type' => 'error'])

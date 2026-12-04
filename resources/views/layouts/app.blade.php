@@ -28,7 +28,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
     @vite(['resources/css/app.css'])
 </head>
-@php($showHistorySidebar = $__env->hasSection('history_sidebar') && (bool) auth()->user()?->hasVerifiedEmail())
+{{-- Members always get the history sidebar; guests get it once they have consulted in this session. --}}
+@php($hasSidebarHistory = auth()->check() ? auth()->user()->hasVerifiedEmail() : app(App\Services\ConsultationSidebarHistory::class)->sessionConsultations(request()) !== [])
+@php($showHistorySidebar = $__env->hasSection('history_sidebar') && $hasSidebarHistory)
 @php($bodyClass = trim($__env->yieldContent('body_class').($showHistorySidebar ? ' has-history-sidebar' : '')))
 <body @if ($bodyClass !== '')class="{{ $bodyClass }}"@endif>
     @if ($showHistorySidebar)

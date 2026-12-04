@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Services\ConsultationCreditService;
+use App\Services\ConsultationSidebarHistory;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -557,18 +558,19 @@ test('free members see only recent readings within the fifty-reading cap and rec
 
     expect($user->plan)->toBe(User::PLAN_FREE)
         ->and($user->zenConsultations()->where('created_at', '>=', now()->subMonths(3))->count())->toBe(55);
-    $response = $this->actingAs($user)->get(route('consultations.index', ['page' => 3]));
-    $response->assertOk();
-    expect($response->viewData('historyUpgradePrompt'))->toBeTrue()
-        ->and($response->viewData('databaseConsultations')->total())->toBe(50)
-        ->and($response->viewData('databaseConsultations')->perPage())->toBe(20)
-        ->and($response->viewData('databaseConsultations')->count())->toBe(10);
-    $response->assertSee('有料プランを見る')
-        ->assertSee('page=2');
-    $consultationsOnPage = $response->viewData('databaseConsultations');
-    expect($consultationsOnPage->total())->toBe(50)
-        ->and($consultationsOnPage->count())->toBe(10)
-        ->and($consultationsOnPage->getCollection()->pluck('concern')->all())
+    $this->actingAs($user)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('Recent question 54')
+        ->assertDontSee('Inside-cap marker')
+        ->assertSee('data-history-sidebar-limit hidden', false);
+
+    $response = $this->getJson(route('consultations.sidebar', ['offset' => ConsultationSidebarHistory::PER_PAGE]))
+        ->assertOk()
+        ->assertJsonCount(50 - ConsultationSidebarHistory::PER_PAGE, 'items')
+        ->assertJsonPath('next_offset', null)
+        ->assertJsonPath('limited_by_plan', true);
+    expect($response->json('items.*.concern'))
         ->toContain('Inside-cap marker')
         ->not->toContain('Outside-cap marker', 'Older question');
 });
@@ -618,32 +620,4 @@ test('premium members can open older history without a display cap', function ()
         ->get(route('consultations.show', $oldReading->id))
         ->assertOk()
         ->assertSee('A preserved reading.');
-});
-
-test('category filtering does not reveal readings outside the free history cap', function () {
-    $user = User::factory()->create();
-    foreach (range(1, 51) as $daysAgo) {
-        $reading = $user->zenConsultations()->create([
-            'concern' => "Recent question {$daysAgo}",
-            'response' => 'A reading.',
-            'topic' => $daysAgo === 51 ? '仕事' : '恋愛',
-            'summary' => 'テスト要約です。',
-        ]);
-        $createdAt = now()->subDays($daysAgo);
-        $reading->forceFill(['created_at' => $createdAt, 'updated_at' => $createdAt])->save();
-    }
-
-    $categoryResponse = $this->actingAs($user)
-        ->get(route('consultations.index'))
-        ->assertOk();
-    expect($categoryResponse->viewData('topics')->all())->toBe(['恋愛']);
-
-    $response = $this->get(route('consultations.index', ['topic' => '仕事']));
-
-    $response->assertOk()
-        ->assertSee('「仕事」テーマの相談記録はありません。')
-        ->assertDontSee('Recent question 51');
-
-    expect($response->viewData('historyUpgradePrompt'))->toBeTrue()
-        ->and($response->viewData('databaseConsultations')->total())->toBe(0);
 });

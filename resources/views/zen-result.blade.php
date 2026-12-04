@@ -47,7 +47,7 @@
                     <span>{{ __('もう一度相談する') }}</span>
                     <svg class="action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
-                <a class="text-link" href="{{ route('consultations.index') }}">{{ __('相談の記録を見る') }}</a>
+                <a class="text-link" href="{{ route('home') }}#history-sidebar">{{ __('相談の記録を見る') }}</a>
             </div>
         @endif
     </article>

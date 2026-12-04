@@ -23,7 +23,6 @@ if (
 }
 
 const questionForm = document.querySelector('.question-form:not([data-account-settings-form], [data-delete-account-form])');
-const historyTopicFilter = document.querySelector('[data-history-topic-filter]');
 const plansPanel = document.querySelector('.plans-panel');
 const accountMenu = document.querySelector('.account-menu');
 const accountPopover = accountMenu?.querySelector('.account-popover');
@@ -104,10 +103,6 @@ document.querySelectorAll('[data-copy-response]').forEach((copyButton) => {
 			window.showToast(copyButton.dataset.copyError, true);
 		}
 	});
-});
-
-historyTopicFilter?.addEventListener('change', () => {
-	historyTopicFilter.form?.requestSubmit();
 });
 
 document.querySelectorAll('[data-local-time]').forEach((timeElement) => {
@@ -199,6 +194,16 @@ if (historySidebar) {
 		}
 	});
 
+	// Links to "#history-sidebar" open the drawer on screens where the sidebar is not always visible.
+	const openHistorySidebarFromHash = () => {
+		if (window.location.hash === '#history-sidebar') {
+			setHistorySidebarOpen(true);
+		}
+	};
+
+	window.addEventListener('hashchange', openHistorySidebarFromHash);
+	openHistorySidebarFromHash();
+
 	const historyList = historySidebar.querySelector('[data-history-sidebar-list]');
 	const historyMore = historySidebar.querySelector('[data-history-sidebar-more]');
 
@@ -248,6 +253,10 @@ if (historySidebar) {
 					listItem.append(link);
 					historyList.append(listItem);
 				});
+
+				if (page.limited_by_plan) {
+					historySidebar.querySelector('[data-history-sidebar-limit]')?.removeAttribute('hidden');
+				}
 
 				if (page.next_offset === null) {
 					stopLoadingHistory();

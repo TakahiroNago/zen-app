@@ -25,7 +25,7 @@
             <a class="credit-panel-secondary" href="{{ route('login') }}">{{ __('ログイン') }}</a>
         @else
             <a class="credit-panel-primary" href="{{ route('plans') }}">{{ __('有料プランを見る') }}</a>
-            <a class="credit-panel-secondary" href="{{ route('consultations.index') }}">{{ __('相談の記録を見る') }}</a>
+            <a class="credit-panel-secondary" href="{{ route('home') }}#history-sidebar">{{ __('相談の記録を見る') }}</a>
         @endif
     </div>
 </section>

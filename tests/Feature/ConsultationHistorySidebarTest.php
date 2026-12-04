@@ -36,10 +36,24 @@ test('a signed-in user sees recent consultations in the home page sidebar', func
         ->assertDontSee('data-history-sidebar-more', false);
 });
 
-test('guests get no history sidebar', function () {
+test('guests see the consultations of their session in the sidebar', function () {
     $this->get(route('home', ['locale' => 'ja']))
         ->assertOk()
         ->assertDontSee('data-history-sidebar', false);
+
+    $this->withSession(['zen_consultations' => [
+        ['concern' => '最初の相談', 'response' => '回答です。'],
+        ['concern' => '次の相談', 'response' => '回答です。'],
+    ]])
+        ->get(route('consultations.show', ['locale' => 'ja', 'consultation' => 'session-0']))
+        ->assertOk()
+        ->assertSee('data-history-sidebar-toggle', false)
+        ->assertSeeInOrder([
+            'href="'.route('consultations.show', 'session-1').'"',
+            'href="'.route('consultations.show', 'session-0').'"',
+            'aria-current="page"',
+        ], false)
+        ->assertDontSee('data-history-sidebar-limit', false);
 });
 
 test('the sidebar marks the consultation being viewed', function () {
@@ -73,23 +87,8 @@ test('older consultations are loaded page by page', function () {
         ->assertJsonCount(2, 'items')
         ->assertJsonPath('items.0.concern', '相談2')
         ->assertJsonPath('items.1.concern', '相談1')
-        ->assertJsonPath('next_offset', null);
-});
-
-test('the sidebar history follows the free plan limits', function () {
-    $user = User::factory()->create();
-    sidebarConsultation($user, '期限切れの相談', now()->subMonths(4));
-    foreach (range(1, 55) as $number) {
-        sidebarConsultation($user, '相談'.$number, now()->subMinutes(60 - $number));
-    }
-
-    $this->actingAs($user)
-        ->getJson(route('consultations.sidebar', ['locale' => 'ja', 'offset' => ConsultationSidebarHistory::PER_PAGE]))
-        ->assertOk()
-        ->assertJsonCount(50 - ConsultationSidebarHistory::PER_PAGE, 'items')
-        ->assertJsonPath('items.0.concern', '相談25')
-        ->assertJsonPath('items.19.concern', '相談6')
-        ->assertJsonPath('next_offset', null);
+        ->assertJsonPath('next_offset', null)
+        ->assertJsonPath('limited_by_plan', false);
 });
 
 test('the sidebar history endpoint requires a verified account', function () {

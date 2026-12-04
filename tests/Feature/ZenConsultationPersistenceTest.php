@@ -319,7 +319,7 @@ test('guest consultations stay in the same session and are not written to the da
     $this->assertDatabaseCount('zen_consultations', 0);
 });
 
-test('art is an available consultation topic for metadata and history filtering', function () {
+test('art is an available consultation topic for metadata', function () {
     OpenAI::fake([
         CreateResponse::fake([
             'choices' => [['message' => ['content' => 'A thoughtful reflection on creativity.']]],
@@ -339,13 +339,7 @@ test('art is an available consultation topic for metadata and history filtering'
             && str_contains($parameters['messages'][0]['content'], '「自分自身」「芸術」「その他」');
     });
 
-    $response = $this->get(route('consultations.index', ['topic' => '芸術']))
-        ->assertOk()
-        ->assertSee('How can I express myself through art?')
-        ->assertSee('value="芸術" selected', false);
-
-    expect($user->zenConsultations()->sole()->topic)->toBe('芸術')
-        ->and($response->viewData('topics')->all())->toBe(['芸術']);
+    expect($user->zenConsultations()->sole()->topic)->toBe('芸術');
 });
 
 test('consultation metadata outside the allowed topic and summary limits is rejected', function () {
@@ -402,11 +396,9 @@ test('users can view only their own database and session consultations', functio
         ]],
     ]);
 
-    $this->get(route('consultations.index'))
+    $this->get(route('home'))
         ->assertOk()
         ->assertSee('My private question?')
-        ->assertSee('Session question?')
-        ->assertSee('data-local-time')
         ->assertDontSee('Another private question?');
 
     $this->get(route('consultations.show', $reading->id))
@@ -447,8 +439,9 @@ test('guests can view session readings but cannot open database reading ids', fu
             'response' => 'Guest answer.',
         ]],
     ])
-        ->get(route('consultations.index'))
+        ->get(route('home'))
         ->assertOk()
+        ->assertSee('href="'.route('consultations.show', 'session-0').'"', false)
         ->assertSee('Guest question?')
         ->assertDontSee('Account-only question?');
 
@@ -457,52 +450,4 @@ test('guests can view session readings but cannot open database reading ids', fu
         ->assertSee('Guest answer.');
 
     $this->get(route('consultations.show', $reading->id))->assertRedirect(route('login'));
-});
-
-test('consultation history can be filtered by topic for database and session consultations', function () {
-    $user = User::factory()->create();
-    $user->zenConsultations()->create([
-        'concern' => 'Work database question',
-        'response' => 'A work answer.',
-        'topic' => '仕事',
-        'summary' => '仕事に関する要約です。',
-    ]);
-    $user->zenConsultations()->create([
-        'concern' => 'Love database question',
-        'response' => 'A love answer.',
-        'topic' => '恋愛',
-        'summary' => '恋愛に関する要約です。',
-    ]);
-
-    $response = $this->actingAs($user)
-        ->withSession([
-            'zen_consultations' => [
-                [
-                    'concern' => 'Work session question',
-                    'response' => 'A work session answer.',
-                    'topic' => '仕事',
-                    'summary' => '仕事に関するセッション要約です。',
-                ],
-                [
-                    'concern' => 'Love session question',
-                    'response' => 'A love session answer.',
-                    'topic' => '恋愛',
-                    'summary' => '恋愛に関するセッション要約です。',
-                ],
-            ],
-        ])
-        ->get(route('consultations.index', ['topic' => '恋愛']));
-
-    $response->assertOk()
-        ->assertSee('Love database question')
-        ->assertSee('Love session question')
-        ->assertDontSee('Work database question')
-        ->assertDontSee('Work session question')
-        ->assertSee('value="恋愛" selected', false);
-
-    expect($response->viewData('selectedTopic'))->toBe('恋愛')
-        ->and($response->viewData('databaseConsultations')->total())->toBe(1)
-        ->and($response->viewData('topics')->all())->toBe(['仕事', '恋愛'])
-        ->and($response->viewData('sessionConsultations')->pluck('concern')->all())
-        ->toBe(['Love session question']);
 });

@@ -191,23 +191,9 @@ test('deleting a guest session consultation revokes its share link', function ()
     $this->withSession(['zen_consultations' => [['concern' => 'a', 'response' => 'b']]]);
     $shareUrl = issueShareUrl($this, 'session-0');
 
-    $this->delete(route('consultations.destroy', 'session-0'))->assertRedirect(route('consultations.index'));
+    $this->delete(route('consultations.destroy', 'session-0'))->assertRedirect(route('home'));
 
     $this->get($shareUrl)->assertNotFound();
-});
-
-test('deleting all consultations revokes guest and saved share links', function () {
-    $user = User::factory()->create();
-    $consultation = shareableConsultation($user);
-    $this->withSession(['zen_consultations' => [['concern' => 'a', 'response' => 'b']]]);
-    $guestShareUrl = issueShareUrl($this, 'session-0');
-    $this->actingAs($user);
-    $savedShareUrl = issueShareUrl($this, $consultation->id);
-
-    $this->delete(route('consultations.destroy-all'))->assertRedirect(route('consultations.index'));
-
-    $this->get($guestShareUrl)->assertNotFound();
-    $this->get($savedShareUrl)->assertNotFound();
 });
 
 test('a guest share link keeps working after the guest logs in and can then be revoked', function () {

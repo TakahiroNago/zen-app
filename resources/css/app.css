@@ -556,7 +556,7 @@ h2 {
 .history-sidebar-scroll {
     min-height: 0;
     flex: 1;
-    padding: 0 12px 12px;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -614,21 +614,18 @@ h2 {
     animation: loading-spin 800ms linear infinite;
 }
 
-.history-sidebar-all {
-    display: flex;
-    min-height: 48px;
-    flex: 0 0 auto;
-    align-items: center;
-    padding: 0 24px env(safe-area-inset-bottom);
-    border-top: 1px solid var(--border);
+.history-sidebar-limit {
+    margin: 12px 0 0;
+    padding: 12px;
+    border-radius: var(--radius-control);
+    background: var(--surface-muted);
     color: var(--ink-sub);
-    font-size: 13px;
-    text-decoration: none;
+    font-size: 12px;
+    line-height: 1.7;
 }
 
-.history-sidebar-all:hover {
-    color: var(--green-900);
-    text-decoration: underline;
+.history-sidebar-limit a {
+    color: var(--green-700);
     text-underline-offset: 3px;
 }
 
@@ -1737,136 +1734,8 @@ svg.action-arrow {
     max-width: 760px;
 }
 
-.history-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
-    margin-bottom: 24px;
-}
-
-.history-heading h1 {
-    margin-bottom: 0;
-}
-
-.history-group + .history-group {
-    margin-top: 36px;
-}
-
-.history-group h2 {
-    margin-bottom: 12px;
-    color: var(--ink-sub);
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-}
-
-.history-filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-}
-
-.history-filter label {
-    color: var(--green-900);
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.history-filter select {
-    width: 140px;
-    min-width: 0;
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-control);
-    background: #fff;
-    color: var(--ink);
-    font: inherit;
-    font-size: 14px;
-}
-
-.history-filter-clear {
-    color: var(--green-700);
-    font-size: 14px;
-    text-underline-offset: 3px;
-}
-
-.consultation-list {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--surface);
-}
-
-.consultation-row {
-    display: grid;
-    min-height: 68px;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 18px;
-    padding: 12px 20px;
-    border-bottom: 1px solid var(--border);
-    color: var(--ink);
-    text-decoration: none;
-    transition: background-color 160ms ease;
-}
-
-.consultation-row:last-child {
-    border-bottom: 0;
-}
-
-a.consultation-row:hover {
-    background: #fff;
-}
-
-.consultation-row:hover .consultation-open {
-    color: var(--vermilion);
-}
-
-.consultation-row-session {
-    grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.consultation-row-session .consultation-question,
-.consultation-row-session .consultation-open {
-    text-decoration: none;
-}
-
-.consultation-question {
-    overflow: hidden;
-    color: var(--ink);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.consultation-date {
-    color: var(--ink-muted);
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-.consultation-open {
-    color: var(--green-700);
-    font-size: 13px;
-    white-space: nowrap;
-}
-
-.history-empty {
-    margin-bottom: 24px;
-    color: var(--ink-sub);
-    line-height: 1.8;
-}
-
 .history-panel > form .text-link {
     margin-top: 24px;
-}
-
-/* Pagination rendered by Laravel's Tailwind view. */
-.history-group nav[role="navigation"] {
-    margin-top: 16px;
 }
 
 /* ---------- Plans ---------- */
@@ -2712,37 +2581,6 @@ a.consultation-row:hover {
 
     .admin-panel {
         padding: 26px 20px;
-    }
-
-    .history-heading {
-        align-items: flex-start;
-        flex-wrap: wrap;
-    }
-
-    .consultation-row {
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 6px 12px;
-        padding: 12px 16px;
-    }
-
-    .consultation-question {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        font-size: 15px;
-    }
-
-    .consultation-date {
-        grid-column: 1;
-        grid-row: 2;
-    }
-
-    .consultation-open {
-        grid-column: 2;
-        grid-row: 2;
-    }
-
-    .consultation-row-session .consultation-open {
-        grid-column: 2;
     }
 
     .site-footer {

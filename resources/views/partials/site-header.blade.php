@@ -17,7 +17,7 @@
     </a>
     <nav class="account-navigation" aria-label="{{ __('メインメニュー') }}">
         @auth
-            <a class="header-history-link" href="{{ route('consultations.index') }}">
+            <a class="header-history-link" href="{{ route('home') }}#history-sidebar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
                 {{ __('相談の記録') }}
             </a>
@@ -76,7 +76,6 @@
                             <span class="account-profile-email">{{ auth()->user()->email }}</span>
                         </div>
                     </div>
-                    <a class="account-popover-link" href="{{ route('consultations.index') }}">{{ __('相談の記録') }}</a>
                     <a class="account-popover-link" href="{{ route('account.settings.edit') }}">{{ __('アカウント設定') }}</a>
                     @if (app()->isLocale('ja'))
                         <a class="account-popover-link account-popover-mobile-only" href="{{ route('home', ['locale' => 'en']) }}" hreflang="en" lang="en">English</a>
