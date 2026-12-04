@@ -58,7 +58,6 @@
     --radius-control: 10px;
     --radius-card: 14px;
     --radius-panel: 16px;
-    --shadow-enso: 0 30px 60px -30px rgb(31 61 51 / 55%);
 
     --content-width: 1168px;
     --reading-width: 720px;
@@ -143,10 +142,6 @@ h2 {
 
     .welcome-page [data-reveal="action"] {
         transition-delay: 540ms;
-    }
-
-    .welcome-page [data-reveal="art"] {
-        transition-delay: 240ms;
     }
 }
 
@@ -663,14 +658,6 @@ svg.action-arrow {
     object-fit: contain;
 }
 
-.enso-disc-large {
-    --enso-size: min(400px, 100%);
-
-    aspect-ratio: 1;
-    height: auto;
-    box-shadow: var(--shadow-enso);
-}
-
 .enso-disc-icon {
     --enso-size: 72px;
 }
@@ -682,27 +669,9 @@ svg.action-arrow {
 }
 
 .home-panel {
-    display: grid;
     width: 100%;
-    grid-template-columns: minmax(0, 440px) minmax(0, 600px);
-    align-items: center;
-    justify-content: center;
-    gap: clamp(40px, 7vw, 88px);
-}
-
-.home-art {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 28px;
-}
-
-.home-art-caption {
-    margin: 0;
-    color: var(--ink-muted);
-    font-family: var(--font-display);
-    font-size: 15px;
-    letter-spacing: 0.2em;
+    max-width: 680px;
+    margin-inline: auto;
 }
 
 .home-copy {
@@ -714,11 +683,11 @@ svg.action-arrow {
 .home-intro {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 20px;
 }
 
 .home-intro .enso-disc-icon {
-    display: none;
+    --enso-size: 88px;
 }
 
 .home-intro .eyebrow {
@@ -726,18 +695,18 @@ svg.action-arrow {
 }
 
 .welcome-title {
-    margin: 16px 0;
+    margin: 28px 0 18px;
     font-size: 44px;
     line-height: 1.45;
     letter-spacing: 0.06em;
 }
 
 .welcome-description {
-    margin-bottom: 28px;
+    margin-bottom: 32px;
 }
 
 .consultation-card {
-    padding: 24px;
+    padding: 28px;
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
     background: var(--surface);
@@ -2308,18 +2277,8 @@ a.consultation-row:hover {
 /* ---------- Tablet ---------- */
 
 @media (max-width: 1023px) {
-    .home-panel {
-        grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-        gap: 48px;
-    }
-
     .welcome-title {
         font-size: 36px;
-    }
-
-    .home-art-caption {
-        font-size: 14px;
-        letter-spacing: 0.14em;
     }
 
     .plan-grid {
@@ -2389,17 +2348,12 @@ a.consultation-row:hover {
         align-items: flex-start;
     }
 
-    .home-panel {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .home-art {
-        display: none;
+    .home-intro {
+        gap: 16px;
     }
 
     .home-intro .enso-disc-icon {
-        display: grid;
+        --enso-size: 72px;
     }
 
     .welcome-title {
