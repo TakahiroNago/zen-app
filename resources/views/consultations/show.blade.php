@@ -37,7 +37,6 @@
         @include('partials.consultation-share', ['consultationId' => $consultationId])
 
         <div class="history-actions">
-            <a class="text-link" href="{{ route('consultations.index') }}">{{ __('履歴一覧へ戻る') }}</a>
             <a class="text-link" href="{{ route('home') }}">{{ __('もう一度相談する') }}</a>
             <form method="POST" action="{{ route('consultations.destroy', $consultationId) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ __('この相談の記録を削除しますか？公開用URLも無効になります。') }}">
                 @csrf

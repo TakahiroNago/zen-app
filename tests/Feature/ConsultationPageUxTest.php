@@ -70,7 +70,7 @@ test('the result page offers copy and share actions and leads to another consult
         ->assertSeeInOrder([
             '<div class="result-actions">',
             '<a class="primary-action" href="'.route('home').'">',
-            '<a class="text-link" href="'.route('consultations.index').'">相談の記録を見る</a>',
+            '<a class="text-link" href="'.route('home').'#history-sidebar">相談の記録を見る</a>',
         ], false);
 });
 

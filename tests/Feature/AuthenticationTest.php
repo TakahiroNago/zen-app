@@ -106,7 +106,8 @@ test('the welcome page shows navigation for guests and signed-in admins', functi
         ->assertOk()
         ->assertSee(route('login'))
         ->assertSee(route('register'))
-        ->assertDontSee(route('consultations.index'))
+        ->assertDontSee('header-history-link', false)
+        ->assertDontSee('data-history-sidebar', false)
         ->assertDontSee(route('plans'))
         ->assertDontSee(route('admin.users.index'));
 
@@ -117,9 +118,8 @@ test('the welcome page shows navigation for guests and signed-in admins', functi
         ]],
     ])->get(route('home'))
         ->assertOk()
-        ->assertDontSee(route('consultations.index'))
+        ->assertDontSee('header-history-link', false)
         ->assertDontSee(route('plans'))
-        ->assertDontSee('相談の記録')
         ->assertDontSee('料金・プラン');
 
     $admin = User::factory()->admin()->create();
@@ -134,7 +134,7 @@ test('the welcome page shows navigation for guests and signed-in admins', functi
         ->assertDontSee(route('plans', ['account_menu' => 'open']))
         ->assertSee($admin->name)
         ->assertSee($admin->email)
-        ->assertSee(route('consultations.index'))
+        ->assertSee(route('home').'#history-sidebar')
         ->assertSee(route('logout'))
         ->assertDontSee(route('register'));
 });
@@ -164,7 +164,7 @@ test('the header shows the total credit balance on other authenticated pages', f
         'purchased_credits' => 7,
     ])->save();
 
-    foreach ([route('home'), route('plans'), route('consultations.index')] as $url) {
+    foreach ([route('home'), route('plans')] as $url) {
         $this->actingAs($user)
             ->get($url)
             ->assertOk()
@@ -273,7 +273,7 @@ test('an unverified user can request a verification email and cannot access read
         ->assertSee('メールに記載された確認リンクを開いてください。');
 
     $this->actingAs($user)
-        ->get(route('consultations.index'))
+        ->get(route('consultations.sidebar'))
         ->assertRedirect(route('verification.notice'));
 
     $this->actingAs($user)

@@ -65,7 +65,7 @@ test('a user can delete a consultation and its share link', function () {
 
     $this->actingAs($user)
         ->delete(route('consultations.destroy', $consultation->id))
-        ->assertRedirect(route('consultations.index'));
+        ->assertRedirect(route('home'));
 
     expect(ZenConsultation::find($consultation->id))->toBeNull();
     $this->get($shareUrl)->assertNotFound();
@@ -81,30 +81,10 @@ test('a user cannot delete another users consultation', function () {
     expect(ZenConsultation::find($other->id))->not->toBeNull();
 });
 
-test('a user can delete all of their consultations only', function () {
-    $user = User::factory()->create();
-    savedConsultation($user);
-    savedConsultation($user);
-    $other = savedConsultation(User::factory()->create());
-
-    $this->actingAs($user)
-        ->get(route('consultations.index'))
-        ->assertOk()
-        ->assertSee('onsubmit="return confirm(this.dataset.confirm)"', false)
-        ->assertSee('data-confirm="すべての相談の記録を削除しますか？公開用URLも無効になり、元に戻せません。"', false);
-
-    $this->actingAs($user)
-        ->delete(route('consultations.destroy-all'))
-        ->assertRedirect(route('consultations.index'));
-
-    expect($user->zenConsultations()->count())->toBe(0)
-        ->and(ZenConsultation::find($other->id))->not->toBeNull();
-});
-
 test('a guest can delete a session consultation', function () {
     $this->withSession(['zen_consultations' => [['concern' => 'a', 'response' => 'b']]])
         ->delete(route('consultations.destroy', 'session-0'))
-        ->assertRedirect(route('consultations.index'))
+        ->assertRedirect(route('home'))
         ->assertSessionMissing('zen_consultations.0');
 });
 
