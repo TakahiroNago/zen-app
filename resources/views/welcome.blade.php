@@ -3,6 +3,7 @@
 @extends('layouts.app')
 
 @section('body_class', 'welcome-page')
+@section('history_sidebar', '1')
 
 @php
     $canConsult = auth()->check()

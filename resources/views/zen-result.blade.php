@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('禅師からのことば'))
+@section('history_sidebar', '1')
 
 @section('content')
     <article class="reading">

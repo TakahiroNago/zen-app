@@ -28,7 +28,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
     @vite(['resources/css/app.css'])
 </head>
-<body @hasSection('body_class')class="@yield('body_class')"@endif>
+@php($showHistorySidebar = $__env->hasSection('history_sidebar') && (bool) auth()->user()?->hasVerifiedEmail())
+@php($bodyClass = trim($__env->yieldContent('body_class').($showHistorySidebar ? ' has-history-sidebar' : '')))
+<body @if ($bodyClass !== '')class="{{ $bodyClass }}"@endif>
+    @if ($showHistorySidebar)
+        @include('partials.history-sidebar')
+    @endif
     <div class="page-frame">
         @section('header')
             @include('partials.site-header')
