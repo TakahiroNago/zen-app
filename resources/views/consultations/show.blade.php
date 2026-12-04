@@ -3,6 +3,7 @@
 @section('title', __('相談の記録'))
 @section('robots', 'noindex, nofollow, noarchive')
 @section('main_class', 'history-content')
+@section('history_sidebar', '1')
 
 @section('content')
     <article class="reading consultation-detail">

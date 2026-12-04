@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\ZenConsultation;
 use App\Services\ConsultationDeletionService;
 use App\Services\ConsultationHighlights;
+use App\Services\ConsultationSidebarHistory;
 use App\Services\PersonalInfoDetectionUnavailable;
 use App\Services\PublicConsultationShareService;
 use Illuminate\Contracts\View\View;
@@ -104,6 +105,25 @@ class ConsultationHistoryController extends Controller
             'selectedTopic',
             'sessionConsultations',
         ));
+    }
+
+    /**
+     * Returns one page of the sidebar history, loaded as the user scrolls.
+     */
+    public function sidebar(Request $request, ConsultationSidebarHistory $sidebarHistory): JsonResponse
+    {
+        $offset = (int) ($request->validate([
+            'offset' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+        ])['offset'] ?? 0);
+        $page = $sidebarHistory->page($request->user(), $offset);
+
+        return response()->json([
+            'items' => $page['consultations']->map(fn (ZenConsultation $consultation): array => [
+                'concern' => $consultation->concern,
+                'url' => route('consultations.show', $consultation->id),
+            ]),
+            'next_offset' => $page['nextOffset'],
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(Request $request, string $consultation): View|RedirectResponse

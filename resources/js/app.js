@@ -168,6 +168,107 @@ if (accountMenu && accountPopover && accountMenuTrigger) {
 	}
 }
 
+const historySidebar = document.querySelector('[data-history-sidebar]');
+
+if (historySidebar) {
+	const historySidebarToggle = document.querySelector('[data-history-sidebar-toggle]');
+	const isHistorySidebarOpen = () => document.body.classList.contains('history-sidebar-open');
+	const setHistorySidebarOpen = (isOpen) => {
+		document.body.classList.toggle('history-sidebar-open', isOpen);
+		historySidebarToggle?.setAttribute('aria-expanded', String(isOpen));
+	};
+
+	historySidebarToggle?.addEventListener('click', () => {
+		setHistorySidebarOpen(!isHistorySidebarOpen());
+		if (isHistorySidebarOpen()) {
+			historySidebar.querySelector('button[data-history-sidebar-close]')?.focus();
+		}
+	});
+
+	document.querySelectorAll('[data-history-sidebar-close]').forEach((closeControl) => {
+		closeControl.addEventListener('click', () => {
+			setHistorySidebarOpen(false);
+			historySidebarToggle?.focus();
+		});
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && isHistorySidebarOpen()) {
+			setHistorySidebarOpen(false);
+			historySidebarToggle?.focus();
+		}
+	});
+
+	const historyList = historySidebar.querySelector('[data-history-sidebar-list]');
+	const historyMore = historySidebar.querySelector('[data-history-sidebar-more]');
+
+	if (historyList && historyMore && 'IntersectionObserver' in window) {
+		let isLoadingHistory = false;
+
+		const historyObserver = new IntersectionObserver((entries) => {
+			if (entries.some((entry) => entry.isIntersecting)) {
+				loadMoreHistory();
+			}
+		}, {
+			root: historySidebar.querySelector('[data-history-sidebar-scroll]'),
+			rootMargin: '0px 0px 240px 0px',
+		});
+
+		const stopLoadingHistory = () => {
+			historyObserver.disconnect();
+			historyMore.remove();
+		};
+
+		const loadMoreHistory = async () => {
+			if (isLoadingHistory) {
+				return;
+			}
+
+			isLoadingHistory = true;
+
+			try {
+				const url = new URL(historyMore.dataset.url, window.location.origin);
+				url.searchParams.set('offset', historyMore.dataset.nextOffset);
+				const response = await fetch(url, {
+					headers: { Accept: 'application/json' },
+					credentials: 'same-origin',
+				});
+				if (!response.ok) {
+					throw new Error(`History request failed: ${response.status}`);
+				}
+
+				const page = await response.json();
+				page.items.forEach((item) => {
+					const link = document.createElement('a');
+					link.className = 'history-sidebar-link';
+					link.href = item.url;
+					link.textContent = item.concern;
+
+					const listItem = document.createElement('li');
+					listItem.append(link);
+					historyList.append(listItem);
+				});
+
+				if (page.next_offset === null) {
+					stopLoadingHistory();
+				} else {
+					historyMore.dataset.nextOffset = String(page.next_offset);
+					// Re-observing reports the current state again, so a still-visible marker keeps loading.
+					historyObserver.unobserve(historyMore);
+					historyObserver.observe(historyMore);
+				}
+			} catch {
+				// The "view all" link below the list still reaches the full history.
+				stopLoadingHistory();
+			} finally {
+				isLoadingHistory = false;
+			}
+		};
+
+		historyObserver.observe(historyMore);
+	}
+}
+
 const scheduleAutoDismiss = (notice) => {
 	window.setTimeout(() => {
 		notice.classList.add('is-dismissing');

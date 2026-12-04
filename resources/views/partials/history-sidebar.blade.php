@@ -1,0 +1,51 @@
+{{-- Consultation history sidebar: fixed on desktop, a drawer opened from the header on smaller screens. --}}
+
+@php
+    $sidebarHistory = app(App\Services\ConsultationSidebarHistory::class)->page(auth()->user());
+    $currentConsultationId = (string) request()->route('consultation');
+@endphp
+
+<aside class="history-sidebar" id="history-sidebar" aria-label="{{ __('相談の記録') }}" data-history-sidebar>
+    <div class="history-sidebar-top">
+        <a class="history-sidebar-new" href="{{ route('home') }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            {{ __('新しい相談') }}
+        </a>
+        <button class="history-sidebar-close" type="button" aria-label="{{ __('相談の記録を閉じる') }}" data-history-sidebar-close>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
+
+    <h2 class="history-sidebar-heading">{{ __('相談の記録') }}</h2>
+
+    <div class="history-sidebar-scroll" data-history-sidebar-scroll>
+        @if ($sidebarHistory['consultations']->isEmpty())
+            <p class="history-sidebar-empty">{{ __('まだ相談の記録がありません。') }}</p>
+        @else
+            <ul class="history-sidebar-list" data-history-sidebar-list>
+                @foreach ($sidebarHistory['consultations'] as $consultation)
+                    <li>
+                        <a
+                            class="history-sidebar-link"
+                            href="{{ route('consultations.show', $consultation->id) }}"
+                            @if ((string) $consultation->id === $currentConsultationId) aria-current="page" @endif
+                        >{{ $consultation->concern }}</a>
+                    </li>
+                @endforeach
+            </ul>
+            @if ($sidebarHistory['nextOffset'] !== null)
+                <div
+                    class="history-sidebar-more"
+                    data-history-sidebar-more
+                    data-url="{{ route('consultations.sidebar') }}"
+                    data-next-offset="{{ $sidebarHistory['nextOffset'] }}"
+                >
+                    <span class="history-sidebar-spinner" aria-hidden="true"></span>
+                </div>
+            @endif
+        @endif
+    </div>
+
+    <a class="history-sidebar-all" href="{{ route('consultations.index') }}">{{ __('すべての記録を見る') }}</a>
+</aside>
+<div class="history-sidebar-backdrop" data-history-sidebar-close></div>
