@@ -514,6 +514,37 @@ h2 {
     display: none;
 }
 
+.history-sidebar-toggle,
+.history-sidebar-close {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.history-sidebar-toggle {
+    margin-left: -10px;
+}
+
+.history-sidebar-toggle:hover,
+.history-sidebar-close:hover {
+    background: rgb(31 61 51 / 5%);
+}
+
+.history-sidebar-toggle + .brand {
+    margin-right: auto;
+}
+
+.history-sidebar-close-icon-drawer {
+    display: none;
+}
+
 .history-sidebar-top {
     display: flex;
     min-height: 76px;
@@ -2293,6 +2324,41 @@ svg.action-arrow {
     max-width: 760px;
 }
 
+/* ---------- Desktop ---------- */
+
+@media (min-width: 1024px) {
+    /* The history sidebar stays beside the page and can be collapsed. */
+    .history-sidebar {
+        transition: transform 240ms ease;
+    }
+
+    .has-history-sidebar .page-frame {
+        transition: margin-left 240ms ease;
+    }
+
+    .history-sidebar-collapsed .history-sidebar {
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 240ms ease, visibility 0s linear 240ms;
+    }
+
+    .history-sidebar-collapsed.has-history-sidebar .page-frame {
+        margin-left: 0;
+    }
+
+    .history-sidebar-close,
+    .history-sidebar-collapsed .history-sidebar-toggle {
+        display: grid;
+    }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .history-sidebar,
+    .has-history-sidebar .page-frame {
+        transition: none;
+    }
+}
+
 /* ---------- Tablet ---------- */
 
 @media (max-width: 1023px) {
@@ -2319,29 +2385,14 @@ svg.action-arrow {
     .history-sidebar-toggle,
     .history-sidebar-close {
         display: grid;
-        width: 44px;
-        height: 44px;
-        flex: 0 0 44px;
-        place-items: center;
-        padding: 0;
-        border: 0;
-        border-radius: var(--radius-control);
-        background: none;
-        color: var(--ink);
-        cursor: pointer;
     }
 
-    .history-sidebar-toggle {
-        margin-left: -10px;
+    .history-sidebar-close-icon-panel {
+        display: none;
     }
 
-    .history-sidebar-toggle:hover,
-    .history-sidebar-close:hover {
-        background: rgb(31 61 51 / 5%);
-    }
-
-    .history-sidebar-toggle + .brand {
-        margin-right: auto;
+    .history-sidebar-close-icon-drawer {
+        display: block;
     }
 
     .history-sidebar-open .history-sidebar-backdrop {

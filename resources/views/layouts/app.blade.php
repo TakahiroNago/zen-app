@@ -34,6 +34,14 @@
 @php($bodyClass = trim($__env->yieldContent('body_class').($showHistorySidebar ? ' has-history-sidebar' : '')))
 <body @if ($bodyClass !== '')class="{{ $bodyClass }}"@endif>
     @if ($showHistorySidebar)
+        {{-- Restores the collapsed desktop sidebar before the first paint, so it does not flash open. --}}
+        <script>
+            try {
+                if (window.localStorage.getItem('history-sidebar-collapsed') === '1') {
+                    document.body.classList.add('history-sidebar-collapsed');
+                }
+            } catch {}
+        </script>
         @include('partials.history-sidebar')
     @endif
     <div class="page-frame">

@@ -167,11 +167,35 @@ const historySidebar = document.querySelector('[data-history-sidebar]');
 
 if (historySidebar) {
 	const historySidebarToggle = document.querySelector('[data-history-sidebar-toggle]');
-	const isHistorySidebarOpen = () => document.body.classList.contains('history-sidebar-open');
-	const setHistorySidebarOpen = (isOpen) => {
-		document.body.classList.toggle('history-sidebar-open', isOpen);
-		historySidebarToggle?.setAttribute('aria-expanded', String(isOpen));
+	// On desktop the sidebar sits beside the page and collapses; below that it is a drawer over the page.
+	const desktopSidebarQuery = window.matchMedia('(min-width: 1024px)');
+	const isHistoryDrawerOpen = () => document.body.classList.contains('history-sidebar-open');
+	const isHistorySidebarOpen = () => (desktopSidebarQuery.matches
+		? !document.body.classList.contains('history-sidebar-collapsed')
+		: isHistoryDrawerOpen());
+	const syncHistorySidebarToggle = () => {
+		historySidebarToggle?.setAttribute('aria-expanded', String(isHistorySidebarOpen()));
 	};
+	const setHistorySidebarOpen = (isOpen) => {
+		if (desktopSidebarQuery.matches) {
+			document.body.classList.toggle('history-sidebar-collapsed', !isOpen);
+			try {
+				// The layout reads this before the first paint to keep the sidebar collapsed across pages.
+				window.localStorage.setItem('history-sidebar-collapsed', isOpen ? '0' : '1');
+			} catch {
+				// Without storage the choice only lasts for this page.
+			}
+		} else {
+			document.body.classList.toggle('history-sidebar-open', isOpen);
+		}
+		syncHistorySidebarToggle();
+	};
+
+	desktopSidebarQuery.addEventListener('change', () => {
+		document.body.classList.remove('history-sidebar-open');
+		syncHistorySidebarToggle();
+	});
+	syncHistorySidebarToggle();
 
 	historySidebarToggle?.addEventListener('click', () => {
 		setHistorySidebarOpen(!isHistorySidebarOpen());
@@ -188,13 +212,13 @@ if (historySidebar) {
 	});
 
 	document.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape' && isHistorySidebarOpen()) {
+		if (event.key === 'Escape' && isHistoryDrawerOpen()) {
 			setHistorySidebarOpen(false);
 			historySidebarToggle?.focus();
 		}
 	});
 
-	// Links to "#history-sidebar" open the drawer on screens where the sidebar is not always visible.
+	// Links to "#history-sidebar" open the sidebar when it is collapsed or a closed drawer.
 	const openHistorySidebarFromHash = () => {
 		if (window.location.hash === '#history-sidebar') {
 			setHistorySidebarOpen(true);
