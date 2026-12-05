@@ -65,6 +65,14 @@ class GoogleAuthController extends Controller
             ]);
         }
 
+        // Someone may have signed up first with this address without proving it is theirs. Linking
+        // Google to that account would let them keep signing in with the password they chose.
+        if ($user !== null && $user->google_id === null && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('login')->withErrors([
+                'email' => __('このメールアドレスで登録済みのアカウントは、メールアドレスの確認が済んでいません。メールアドレスとパスワードでログインして確認を済ませてから、Googleでログインしてください。登録した覚えがない場合は、パスワードを再設定してください。'),
+            ]);
+        }
+
         if ($user === null) {
             $user = User::create([
                 'name' => $googleUser->getName() ?: Str::before($email, '@'),

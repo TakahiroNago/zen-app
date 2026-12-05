@@ -243,6 +243,7 @@
     "Googleアカウントのメールアドレスを確認できませんでした。": "We could not verify the email address associated with your Google account.",
     "このアカウントは現在ご利用いただけません。": "This account is currently unavailable.",
     "このメールアドレスは別のGoogleアカウントに連携されています。": "This email address is linked to a different Google account.",
+    "このメールアドレスで登録済みのアカウントは、メールアドレスの確認が済んでいません。メールアドレスとパスワードでログインして確認を済ませてから、Googleでログインしてください。登録した覚えがない場合は、パスワードを再設定してください。": "The account registered with this email address has not verified its email yet. Log in with your email address and password, verify your email, and then log in with Google. If you do not remember registering, reset your password.",
     "パスワードを再設定しました。ログインしてください。": "Your password has been reset. Please log in.",
     "再設定リンクが無効か、有効期限が切れています。もう一度お試しください。": "The reset link is invalid or has expired. Please try again.",
     "ユーザー情報を更新しました。": "User details have been updated.",
