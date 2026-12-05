@@ -79,7 +79,7 @@ jobs:
 
     env:
       # Keep in step with the version installed on the server.
-      LLM_INSPECT_VERSION: v0.2.0
+      LLM_INSPECT_VERSION: v0.2.1
 
     steps:
       - name: Checkout repository
