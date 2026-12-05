@@ -57,7 +57,7 @@
 # ビルド中は CPU とメモリを使うので、別の Linux（x86_64）でビルドして転送するほうが安全
 cargo install --locked \
   --git https://github.com/TakahiroNago/llm-inspect \
-  --tag v0.2.0 \
+  --tag v0.2.1 \
   llm-inspect-server
 
 sudo install -o root -g root -m 0755 ~/.cargo/bin/llm-inspect-server /usr/local/bin/llm-inspect-server
