@@ -28,6 +28,8 @@ test('a signed-in user sees recent consultations in the home page sidebar', func
         ->assertOk()
         ->assertSee('has-history-sidebar', false)
         ->assertSee('data-history-sidebar-toggle', false)
+        ->assertSee('data-history-sidebar-close', false)
+        ->assertSee("localStorage.getItem('history-sidebar-collapsed')", false)
         ->assertSeeInOrder([
             'href="'.route('consultations.show', $newer->id).'"',
             'href="'.route('consultations.show', $older->id).'"',

@@ -1,4 +1,4 @@
-{{-- Consultation history sidebar: fixed on desktop, a drawer opened from the header on smaller screens. --}}
+{{-- Consultation history sidebar: collapsible on desktop, a drawer opened from the header on smaller screens. --}}
 
 @php
     $sidebarHistoryService = app(App\Services\ConsultationSidebarHistory::class);
@@ -21,7 +21,8 @@
             {{ __('新しい相談') }}
         </a>
         <button class="history-sidebar-close" type="button" aria-label="{{ __('相談の記録を閉じる') }}" data-history-sidebar-close>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            <svg class="history-sidebar-close-icon-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+            <svg class="history-sidebar-close-icon-drawer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
     </div>
 
