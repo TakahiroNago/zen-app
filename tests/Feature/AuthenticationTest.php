@@ -485,6 +485,33 @@ test('Google login links a verified existing email to its account', function () 
         ->toBe(['Googleアカウントの連携', 'Googleログイン']);
 });
 
+test('Google login does not link an account whose email was never verified', function () {
+    Notification::fake();
+    $user = User::factory()->unverified()->create([
+        'email' => 'pre-registered@example.com',
+        'google_id' => null,
+    ]);
+    $provider = Mockery::mock(Provider::class);
+    $provider->shouldReceive('user')->once()->andReturn(GoogleUser::fake([
+        'id' => 'google-owner-123',
+        'email' => $user->email,
+        'email_verified' => true,
+    ]));
+    Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+
+    $this->get(route('login.google.callback'))
+        ->assertRedirect(route('login'))
+        ->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'google_id' => null,
+        'email_verified_at' => null,
+    ]);
+    Notification::assertNothingSent();
+});
+
 test('Google login rejects an unverified email', function () {
     $provider = Mockery::mock(Provider::class);
     $provider->shouldReceive('user')->once()->andReturn(GoogleUser::fake([
