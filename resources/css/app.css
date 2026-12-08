@@ -868,6 +868,12 @@ svg.action-arrow {
     --enso-size: 88px;
 }
 
+.home-intro .enso-disc-icon img {
+    width: 70%;
+    height: 70%;
+    transform: translate(-2%, 4%);
+}
+
 .home-intro .eyebrow {
     margin: 0;
 }
