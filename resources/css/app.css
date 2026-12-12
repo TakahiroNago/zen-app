@@ -15,25 +15,25 @@
     color-scheme: light;
 
     --bg: #fff;
-    --surface: #f1f6f2;
-    --surface-muted: #e6ece7;
-    --border: #e2dfd3;
-    --border-strong: #cfcbbe;
-    --ink: #1e2b26;
-    --ink-body: #26332d;
-    --ink-sub: #4c5751;
-    --ink-muted: #5b6660;
-    --ink-nav: #3d4842;
-    --green-900: #234d3f;
-    --green-700: #2e5a48;
-    --green-100: #e6ece7;
+    --surface: #f3f7f5;
+    --surface-muted: #dfece7;
+    --border: #e4e7e6;
+    --border-strong: #d5dbda;
+    --ink: #16201f;
+    --ink-body: #33403f;
+    --ink-sub: #4a5655;
+    --ink-muted: #5a6665;
+    --ink-nav: #3d4a49;
+    --green-900: #0f574b;
+    --green-700: #2c6f64;
+    --green-100: #dfece7;
     --gold-400: #d9b26a;
     --gold-600: #b8893a;
     --gold-text: #8a6524;
     --gold-line: #d8cdb4;
     --vermilion: #a0462f;
-    --on-dark-sub: #c9d3cc;
-    --enso-bg: #2d4a3f;
+    --on-dark-sub: #d6ebe3;
+    --enso-bg: #2c6f64;
 
     --color-ink: var(--ink);
     --color-muted: var(--ink-muted);
@@ -252,7 +252,7 @@ h2 {
 .account-navigation > a:hover,
 .language-navigation a:hover,
 .header-history-link:hover {
-    background: rgb(35 77 63 / 5%);
+    background: rgb(15 87 75 / 5%);
     color: var(--green-900);
 }
 
@@ -272,7 +272,7 @@ h2 {
 
 .table-link {
     text-decoration: underline;
-    text-decoration-color: rgb(46 90 72 / 35%);
+    text-decoration-color: rgb(44 111 100 / 35%);
     text-underline-offset: 4px;
 }
 
@@ -299,7 +299,7 @@ h2 {
 }
 
 .account-navigation .credit-balance-link:hover {
-    background: #dbe4dd;
+    background: #d2e2dc;
 }
 
 .credit-balance-link.is-empty {
@@ -308,7 +308,7 @@ h2 {
 }
 
 .account-navigation .credit-balance-link.is-empty:hover {
-    background: #dbe4dd;
+    background: #d2e2dc;
 }
 
 .credit-balance-dot {
@@ -320,7 +320,7 @@ h2 {
 }
 
 .credit-balance-link.is-empty .credit-balance-dot {
-    background: #9aa19c;
+    background: #8a9694;
 }
 
 .credit-balance-link strong {
@@ -345,7 +345,7 @@ h2 {
 }
 
 .account-menu-trigger:hover {
-    background: rgb(35 77 63 / 5%);
+    background: rgb(15 87 75 / 5%);
 }
 
 .account-menu-trigger .account-menu-icon {
@@ -378,7 +378,7 @@ h2 {
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--surface);
-    box-shadow: 0 16px 40px rgb(35 77 63 / 14%);
+    box-shadow: 0 16px 40px rgb(15 87 75 / 14%);
     color: var(--ink);
 }
 
@@ -534,7 +534,7 @@ h2 {
 
 .history-sidebar-toggle:hover,
 .history-sidebar-close:hover {
-    background: rgb(35 77 63 / 5%);
+    background: rgb(15 87 75 / 5%);
 }
 
 .history-sidebar-toggle + .brand {
@@ -613,7 +613,7 @@ h2 {
 
 .history-sidebar-new:hover,
 .history-sidebar-link:hover {
-    background: rgb(35 77 63 / 5%);
+    background: rgb(15 87 75 / 5%);
     color: var(--green-900);
 }
 
@@ -705,7 +705,7 @@ h2 {
     font: inherit;
     font-size: 14px;
     text-decoration: underline;
-    text-decoration-color: rgb(46 90 72 / 45%);
+    text-decoration-color: rgb(44 111 100 / 45%);
     text-underline-offset: 5px;
     cursor: pointer;
 }
@@ -737,8 +737,8 @@ h2 {
 }
 
 .primary-action:hover {
-    background: #1c4034;
-    box-shadow: 0 8px 20px rgb(35 77 63 / 18%);
+    background: #0a3d35;
+    box-shadow: 0 8px 20px rgb(15 87 75 / 18%);
 }
 
 .action-arrow {
@@ -773,7 +773,7 @@ svg.action-arrow {
 }
 
 .secondary-action:hover {
-    border-color: #b9b4a5;
+    border-color: #b4bfbd;
     background: #fff;
 }
 
@@ -805,7 +805,7 @@ svg.action-arrow {
 }
 
 .google-action:hover {
-    border-color: #b9b4a5;
+    border-color: #b4bfbd;
     background: var(--surface);
 }
 
@@ -825,8 +825,8 @@ svg.action-arrow {
     overflow: hidden;
     border-radius: 50%;
     background:
-        radial-gradient(circle at center, rgb(201 219 198 / 55%), transparent 70%),
-        linear-gradient(145deg, #17382c, var(--enso-bg) 58%, #19372d);
+        radial-gradient(circle at center, rgb(207 229 221 / 55%), transparent 70%),
+        linear-gradient(145deg, #0a3d35, var(--enso-bg) 58%, #0c453c);
 }
 
 .enso-disc img {
@@ -1053,13 +1053,13 @@ svg.action-arrow {
 }
 
 .question-input::placeholder {
-    color: #7a827d;
+    color: #76817f;
 }
 
 .question-input:focus {
     border-color: var(--green-700);
     outline: none;
-    box-shadow: 0 0 0 3px rgb(46 90 72 / 14%);
+    box-shadow: 0 0 0 3px rgb(44 111 100 / 14%);
 }
 
 .question-input:focus-visible {
@@ -1157,9 +1157,9 @@ svg.action-arrow {
     height: 24px;
     margin: 0;
     appearance: none;
-    border: 1px solid #9aa69f;
+    border: 1px solid #8a9694;
     border-radius: 999px;
-    background: #dce2de;
+    background: #dfe6e5;
     cursor: pointer;
     transition: background-color 160ms ease, border-color 160ms ease;
 }
@@ -1199,9 +1199,9 @@ svg.action-arrow {
 }
 
 .question-form .primary-action[data-security-notifications-save]:disabled {
-    border-color: #c4c8c3;
-    background: #c4c8c3;
-    color: #f4f5f3;
+    border-color: #c2cac9;
+    background: #c2cac9;
+    color: #f3f5f5;
     cursor: not-allowed;
     opacity: 1;
 }
@@ -1285,7 +1285,7 @@ svg.action-arrow {
     color: var(--bg);
     font-size: 14px;
     line-height: 1.6;
-    box-shadow: 0 12px 28px rgb(35 77 63 / 24%);
+    box-shadow: 0 12px 28px rgb(15 87 75 / 24%);
     animation: toast-in 200ms ease;
 }
 
@@ -1333,7 +1333,7 @@ svg.action-arrow {
 }
 
 .credit-notice-link:hover {
-    background: #dbe4dd;
+    background: #d2e2dc;
 }
 
 .credit-notice a {
@@ -2115,11 +2115,11 @@ svg.action-arrow {
     border-radius: var(--radius-panel);
     background: var(--surface);
     color: var(--green-900);
-    box-shadow: 0 20px 48px rgb(35 77 63 / 22%);
+    box-shadow: 0 20px 48px rgb(15 87 75 / 22%);
 }
 
 .confirm-dialog::backdrop {
-    background: rgb(30 43 38 / 45%);
+    background: rgb(22 32 31 / 45%);
 }
 
 .confirm-dialog h2 {
@@ -2377,7 +2377,7 @@ svg.action-arrow {
         --history-sidebar-width: min(320px, 86vw);
 
         visibility: hidden;
-        box-shadow: 0 0 40px rgb(30 43 38 / 18%);
+        box-shadow: 0 0 40px rgb(22 32 31 / 18%);
         transform: translateX(-100%);
         transition: transform 240ms ease, visibility 0s linear 240ms;
     }
@@ -2406,7 +2406,7 @@ svg.action-arrow {
         z-index: 39;
         inset: 0;
         display: block;
-        background: rgb(30 43 38 / 40%);
+        background: rgb(22 32 31 / 40%);
     }
 
     body.history-sidebar-open {
