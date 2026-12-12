@@ -14,9 +14,9 @@
 :root {
     color-scheme: light;
 
-    --bg: #f4f2ea;
-    --surface: #fbfaf6;
-    --surface-muted: #ece8dc;
+    --bg: #fff;
+    --surface: #f1f6f2;
+    --surface-muted: #e6ece7;
     --border: #e2dfd3;
     --border-strong: #cfcbbe;
     --ink: #1e2b26;
@@ -24,7 +24,7 @@
     --ink-sub: #4c5751;
     --ink-muted: #5b6660;
     --ink-nav: #3d4842;
-    --green-900: #1f3d33;
+    --green-900: #234d3f;
     --green-700: #2e5a48;
     --green-100: #e6ece7;
     --gold-400: #d9b26a;
@@ -252,7 +252,7 @@ h2 {
 .account-navigation > a:hover,
 .language-navigation a:hover,
 .header-history-link:hover {
-    background: rgb(31 61 51 / 5%);
+    background: rgb(35 77 63 / 5%);
     color: var(--green-900);
 }
 
@@ -308,7 +308,7 @@ h2 {
 }
 
 .account-navigation .credit-balance-link.is-empty:hover {
-    background: #e3dfd2;
+    background: #dbe4dd;
 }
 
 .credit-balance-dot {
@@ -345,7 +345,7 @@ h2 {
 }
 
 .account-menu-trigger:hover {
-    background: rgb(31 61 51 / 5%);
+    background: rgb(35 77 63 / 5%);
 }
 
 .account-menu-trigger .account-menu-icon {
@@ -378,7 +378,7 @@ h2 {
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--surface);
-    box-shadow: 0 16px 40px rgb(31 61 51 / 14%);
+    box-shadow: 0 16px 40px rgb(35 77 63 / 14%);
     color: var(--ink);
 }
 
@@ -534,7 +534,7 @@ h2 {
 
 .history-sidebar-toggle:hover,
 .history-sidebar-close:hover {
-    background: rgb(31 61 51 / 5%);
+    background: rgb(35 77 63 / 5%);
 }
 
 .history-sidebar-toggle + .brand {
@@ -613,7 +613,7 @@ h2 {
 
 .history-sidebar-new:hover,
 .history-sidebar-link:hover {
-    background: rgb(31 61 51 / 5%);
+    background: rgb(35 77 63 / 5%);
     color: var(--green-900);
 }
 
@@ -737,8 +737,8 @@ h2 {
 }
 
 .primary-action:hover {
-    background: #173128;
-    box-shadow: 0 8px 20px rgb(31 61 51 / 18%);
+    background: #1c4034;
+    box-shadow: 0 8px 20px rgb(35 77 63 / 18%);
 }
 
 .action-arrow {
@@ -1285,7 +1285,7 @@ svg.action-arrow {
     color: var(--bg);
     font-size: 14px;
     line-height: 1.6;
-    box-shadow: 0 12px 28px rgb(31 61 51 / 24%);
+    box-shadow: 0 12px 28px rgb(35 77 63 / 24%);
     animation: toast-in 200ms ease;
 }
 
@@ -1333,7 +1333,7 @@ svg.action-arrow {
 }
 
 .credit-notice-link:hover {
-    background: #e3dfd2;
+    background: #dbe4dd;
 }
 
 .credit-notice a {
@@ -2115,7 +2115,7 @@ svg.action-arrow {
     border-radius: var(--radius-panel);
     background: var(--surface);
     color: var(--green-900);
-    box-shadow: 0 20px 48px rgb(31 61 51 / 22%);
+    box-shadow: 0 20px 48px rgb(35 77 63 / 22%);
 }
 
 .confirm-dialog::backdrop {
