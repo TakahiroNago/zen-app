@@ -24,8 +24,8 @@
 
         <div class="home-copy">
             <div class="home-intro" data-reveal="eyebrow">
-                <div class="enso-disc enso-disc-icon" aria-hidden="true">
-                    <img src="{{ asset('images/logo.webp') }}" alt="" width="720" height="684" decoding="async" fetchpriority="high">
+                <div class="enso-disc">
+                    <img src="{{ App\Models\ZenConsultation::imageUrl($imageNumber) }}" alt="" width="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" height="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" decoding="async" fetchpriority="high">
                 </div>
                 <p class="eyebrow">{{ __('今日のあなたへ') }}</p>
             </div>

@@ -837,10 +837,6 @@ svg.action-arrow {
     object-fit: contain;
 }
 
-.enso-disc-icon {
-    --enso-size: 72px;
-}
-
 /* ---------- Home ---------- */
 
 .welcome-page .page-content {
@@ -862,17 +858,7 @@ svg.action-arrow {
 .home-intro {
     display: flex;
     align-items: center;
-    gap: 20px;
-}
-
-.home-intro .enso-disc-icon {
-    --enso-size: 88px;
-}
-
-.home-intro .enso-disc-icon img {
-    width: 70%;
-    height: 70%;
-    transform: translate(-2%, 4%);
+    gap: 24px;
 }
 
 .home-intro .eyebrow {
@@ -2492,10 +2478,6 @@ svg.action-arrow {
         gap: 16px;
     }
 
-    .home-intro .enso-disc-icon {
-        --enso-size: 72px;
-    }
-
     .welcome-title {
         margin: 22px 0 14px;
         font-size: 28px;
@@ -2570,6 +2552,7 @@ svg.action-arrow {
         gap: 16px;
     }
 
+    .home-intro .enso-disc,
     .reading-header .enso-disc {
         --enso-size: 64px;
     }
