@@ -19,7 +19,7 @@
         <meta property="og:title" content="{!! $pageTitle !!}">
         <meta property="og:description" content="{!! $pageDescription !!}">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:image" content="{{ asset('images/logo.png') }}">
+        <meta property="og:image" content="{{ asset('images/ogp.jpg') }}">
         <meta property="og:locale" content="{{ app()->isLocale('ja') ? 'ja_JP' : 'en_US' }}">
         <meta name="twitter:card" content="summary">
     @endif

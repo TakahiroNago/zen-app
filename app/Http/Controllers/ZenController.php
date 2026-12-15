@@ -586,7 +586,7 @@ class ZenController extends Controller
     }
 
     /**
-     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null}
+     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null, imageNumber: int}
      */
     private function consultationFormData(
         Request $request,
@@ -600,7 +600,11 @@ class ZenController extends Controller
             $guestCredits = $guestTrialCreditService->remaining($this->guestDeviceToken($request));
         }
 
-        return compact('creditSummary', 'guestCredits');
+        return [
+            'creditSummary' => $creditSummary,
+            'guestCredits' => $guestCredits,
+            'imageNumber' => random_int(1, ZenConsultation::IMAGE_COUNT),
+        ];
     }
 
     private function guestDeviceToken(Request $request): string

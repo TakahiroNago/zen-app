@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\ZenConsultation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -12,8 +13,7 @@ test('public pages share a description, favicon, and open graph metadata', funct
         ->assertSee('<meta name="description" content="AIとの対話を通じて、禅の考え方を手がかりに自分の心を見つめ直すための場所です。">', false)
         ->assertSee('<link rel="icon" href="'.asset('favicon.ico').'">', false)
         ->assertSee('<meta property="og:title" content="心の庵 ZEN REFLECTIONS">', false)
-        ->assertSee('<meta property="og:image" content="'.asset('images/logo.png').'">', false)
-        ->assertSee('src="'.asset('images/logo.webp').'"', false)
+        ->assertSee('<meta property="og:image" content="'.asset('images/ogp.jpg').'">', false)
         ->assertSee('<meta property="og:locale" content="ja_JP">', false)
         ->assertDontSee('name="robots"', false);
 
@@ -21,6 +21,17 @@ test('public pages share a description, favicon, and open graph metadata', funct
         ->assertOk()
         ->assertSee('<meta name="description" content="A quiet place to look within through conversation with AI, guided by Zen perspectives.">', false)
         ->assertSee('<meta property="og:locale" content="en_US">', false);
+});
+
+test('the home page shows one of the consultation images instead of the logo', function () {
+    $html = $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('images/logo.webp', false)
+        ->getContent();
+
+    expect(preg_match('#<div class="enso-disc">\s*<img src="[^"]*/images/(\d{2})\.webp"#', $html, $matches))->toBe(1)
+        ->and((int) $matches[1])->toBeBetween(1, ZenConsultation::IMAGE_COUNT)
+        ->and(public_path("images/{$matches[1]}.webp"))->toBeFile();
 });
 
 test('page titles are prefixed to the site name and escaped only once', function () {
