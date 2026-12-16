@@ -67,12 +67,18 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Short-window limits per IP address. They return 429 with Retry-After and sit in front of the
-     * per-user credits and the limits in ConsultationUsageLimiter.
+     * per-user credits and the limits in ConsultationUsageLimiter. History searches cost no credit,
+     * so they are limited per member instead, also by day.
      */
     private function configureRateLimiting(): void
     {
         RateLimiter::for('consultations', fn (Request $request): Limit => Limit::perMinute(10)
             ->by(app(ConsultationUsageLimiter::class)->hashedIdentifier((string) $request->ip())));
+
+        RateLimiter::for('consultation-search', fn (Request $request): array => [
+            Limit::perMinute(10)->by('minute:'.$request->user()?->getAuthIdentifier()),
+            Limit::perDay(100)->by('day:'.$request->user()?->getAuthIdentifier()),
+        ]);
 
         RateLimiter::for('registrations', fn (Request $request): Limit => Limit::perHour(10)
             ->by(app(ConsultationUsageLimiter::class)->hashedIdentifier((string) $request->ip())));

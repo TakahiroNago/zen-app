@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['concern', 'response', 'topic', 'summary', 'share_token_hash', 'share_token', 'share_expires_at', 'contains_personal_info', 'image_number', 'zengo', 'zengo_reading', 'zengo_meaning', 'daily_action'])]
 #[Hidden(['share_token', 'share_token_hash'])]
@@ -44,5 +45,11 @@ class ZenConsultation extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return HasOne<ZenConsultationEmbedding, $this> */
+    public function embedding(): HasOne
+    {
+        return $this->hasOne(ZenConsultationEmbedding::class);
     }
 }

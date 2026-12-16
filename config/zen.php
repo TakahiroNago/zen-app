@@ -61,6 +61,18 @@ return [
     'consultation_retention_days' => (int) env('ZEN_CONSULTATION_RETENTION_DAYS', 365),
 
     /*
+    | Search by meaning in a member's own history. Consultations less similar
+    | to the search text than min_similarity (cosine, 0 to 1) are not shown.
+    | Changing the model or the dimensions embeds consultations again the
+    | next time their owner searches. Also stopped by consultations_enabled.
+    */
+    'consultation_search' => [
+        'embedding_model' => env('ZEN_SEARCH_EMBEDDING_MODEL', 'text-embedding-3-small'),
+        'embedding_dimensions' => 512,
+        'min_similarity' => (float) env('ZEN_SEARCH_MIN_SIMILARITY', 0.3),
+    ],
+
+    /*
     | Example concerns offered as hint chips on the consultation form. Each
     | entry is a translation key (Japanese source text; see lang/en.json).
     */
