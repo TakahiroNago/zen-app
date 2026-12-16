@@ -387,5 +387,13 @@
     "心の庵で相談する": "Talk with Kokoro no Iori",
     "コピー": "Copy",
     "今日の禅語": "Today's Zen saying",
-    "今日のひとつ": "One thing for today"
+    "今日のひとつ": "One thing for today",
+    "記録を検索": "Search history",
+    "相談の記録を検索": "Search your consultation history",
+    "見つかりませんでした。別の言葉でお試しください。": "Nothing found. Try different words.",
+    "検索結果：:count件": "Results: :count",
+    "現在、意味の近い相談は検索できません。言葉が一致する相談だけを表示しています。": "Searching by meaning is unavailable right now. Only consultations containing your words are shown.",
+    "古い相談の一部はまだ検索の準備中です。もう一度検索すると、続きが対象になります。": "Some older consultations are not searchable by meaning yet. Search again to include more of them.",
+    "検索の回数が上限に達しました。時間をおいてから再度お試しください。": "You have reached the search limit. Please try again later.",
+    "検索できませんでした。時間をおいて再度お試しください。": "The search failed. Please try again later."
 }

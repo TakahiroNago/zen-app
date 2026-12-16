@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\ZenConsultation;
 use App\Services\ConsultationDeletionService;
 use App\Services\ConsultationHighlights;
+use App\Services\ConsultationSearch;
 use App\Services\ConsultationSidebarHistory;
 use App\Services\PersonalInfoDetectionUnavailable;
 use App\Services\PublicConsultationShareService;
@@ -33,6 +34,28 @@ class ConsultationHistoryController extends Controller
             ]),
             'next_offset' => $page['nextOffset'],
             'limited_by_plan' => $page['limitedByPlan'],
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    /**
+     * Searches the member's own history. The search text comes in the request body so that it does
+     * not end up in URLs or access logs.
+     */
+    public function search(Request $request, ConsultationSearch $consultationSearch): JsonResponse
+    {
+        $validated = $request->validate([
+            'query' => ['required', 'string', 'max:'.ConsultationSearch::QUERY_MAX_LENGTH],
+        ]);
+        $result = $consultationSearch->search($request->user(), $validated['query']);
+
+        return response()->json([
+            'items' => $result['consultations']->map(fn (ZenConsultation $consultation): array => [
+                'concern' => $consultation->concern,
+                'url' => route('consultations.show', $consultation->id),
+                'created_at' => $consultation->created_at->toIso8601String(),
+            ]),
+            'keyword_only' => $result['keywordOnly'],
+            'complete' => $result['complete'],
         ])->header('Cache-Control', 'private, no-store');
     }
 

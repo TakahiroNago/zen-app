@@ -28,6 +28,40 @@
 
     <h2 class="history-sidebar-heading">{{ __('相談の記録') }}</h2>
 
+    @if (auth()->check() && $sidebarConsultations !== [])
+        <form
+            class="history-search"
+            method="POST"
+            action="{{ route('consultations.search') }}"
+            role="search"
+            data-history-search
+            data-empty-message="{{ __('見つかりませんでした。別の言葉でお試しください。') }}"
+            data-count-message="{{ __('検索結果：:count件') }}"
+            data-keyword-only-message="{{ __('現在、意味の近い相談は検索できません。言葉が一致する相談だけを表示しています。') }}"
+            data-incomplete-message="{{ __('古い相談の一部はまだ検索の準備中です。もう一度検索すると、続きが対象になります。') }}"
+            data-limited-message="{{ __('検索の回数が上限に達しました。時間をおいてから再度お試しください。') }}"
+            data-error-message="{{ __('検索できませんでした。時間をおいて再度お試しください。') }}"
+        >
+            @csrf
+            <input
+                class="history-search-input"
+                type="search"
+                name="query"
+                maxlength="{{ App\Services\ConsultationSearch::QUERY_MAX_LENGTH }}"
+                placeholder="{{ __('記録を検索') }}"
+                aria-label="{{ __('相談の記録を検索') }}"
+                autocomplete="off"
+                enterkeyhint="search"
+                required
+            >
+        </form>
+
+        <div class="history-sidebar-scroll" data-history-search-results hidden>
+            <p class="history-search-status" role="status" data-history-search-status></p>
+            <ul class="history-sidebar-list" data-history-search-list></ul>
+        </div>
+    @endif
+
     <div class="history-sidebar-scroll" data-history-sidebar-scroll>
         @if ($sidebarConsultations === [])
             <p class="history-sidebar-empty">{{ __('まだ相談の記録がありません。') }}</p>

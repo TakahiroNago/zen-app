@@ -585,6 +585,40 @@ h2 {
     letter-spacing: 0.08em;
 }
 
+.history-search {
+    padding: 4px 24px 10px;
+}
+
+.history-search-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+.history-search-input::placeholder {
+    color: #76817f;
+}
+
+.history-search-status {
+    margin: 0;
+    padding: 4px 12px 8px;
+    color: var(--ink-sub);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.history-search-date {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 12px;
+}
+
 .history-sidebar-scroll {
     min-height: 0;
     flex: 1;

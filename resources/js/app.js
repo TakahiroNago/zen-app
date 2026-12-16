@@ -300,6 +300,113 @@ if (historySidebar) {
 
 		historyObserver.observe(historyMore);
 	}
+
+	const historySearch = historySidebar.querySelector('[data-history-search]');
+
+	if (historySearch) {
+		const searchInput = historySearch.querySelector('input[type="search"]');
+		const searchResults = historySidebar.querySelector('[data-history-search-results]');
+		const searchStatus = historySidebar.querySelector('[data-history-search-status]');
+		const searchList = historySidebar.querySelector('[data-history-search-list]');
+		const historyScroll = historySidebar.querySelector('[data-history-sidebar-scroll]');
+		let activeSearch = null;
+
+		const showSearchResults = (isShown) => {
+			searchResults.hidden = !isShown;
+			historyScroll.hidden = isShown;
+		};
+
+		const renderSearchItem = (item) => {
+			const link = document.createElement('a');
+			link.className = 'history-sidebar-link';
+			link.href = item.url;
+			link.textContent = item.concern;
+
+			const date = document.createElement('time');
+			date.className = 'history-search-date';
+			date.dateTime = item.created_at;
+			date.textContent = new Date(item.created_at).toLocaleDateString(document.documentElement.lang);
+			link.append(date);
+
+			const listItem = document.createElement('li');
+			listItem.append(link);
+
+			return listItem;
+		};
+
+		const renderSearchLoading = () => {
+			const spinner = document.createElement('span');
+			spinner.className = 'history-sidebar-spinner';
+			spinner.setAttribute('aria-hidden', 'true');
+
+			const listItem = document.createElement('li');
+			listItem.className = 'history-sidebar-more';
+			listItem.append(spinner);
+
+			return listItem;
+		};
+
+		const searchMessage = (result) => {
+			const messages = historySearch.dataset;
+
+			return [
+				result.items.length === 0
+					? messages.emptyMessage
+					: messages.countMessage.replace(':count', String(result.items.length)),
+				result.keyword_only ? messages.keywordOnlyMessage : '',
+				result.complete ? '' : messages.incompleteMessage,
+			].filter((message) => message !== '').join(' ');
+		};
+
+		historySearch.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			if (searchInput.value.trim() === '') {
+				return;
+			}
+
+			activeSearch?.abort();
+			const search = new AbortController();
+			activeSearch = search;
+			searchStatus.textContent = '';
+			searchList.replaceChildren(renderSearchLoading());
+			showSearchResults(true);
+
+			try {
+				const response = await fetch(historySearch.action, {
+					method: 'POST',
+					headers: { Accept: 'application/json' },
+					body: new FormData(historySearch),
+					credentials: 'same-origin',
+					signal: search.signal,
+				});
+				if (response.status === 429) {
+					searchList.replaceChildren();
+					searchStatus.textContent = historySearch.dataset.limitedMessage;
+					return;
+				}
+				if (!response.ok) {
+					throw new Error(`History search failed: ${response.status}`);
+				}
+
+				const result = await response.json();
+				searchList.replaceChildren(...result.items.map(renderSearchItem));
+				searchStatus.textContent = searchMessage(result);
+			} catch {
+				// An aborted search was replaced by a newer one or cleared by the user.
+				if (!search.signal.aborted) {
+					searchList.replaceChildren();
+					searchStatus.textContent = historySearch.dataset.errorMessage;
+				}
+			}
+		});
+
+		searchInput.addEventListener('input', () => {
+			if (searchInput.value === '') {
+				activeSearch?.abort();
+				showSearchResults(false);
+			}
+		});
+	}
 }
 
 const scheduleAutoDismiss = (notice) => {

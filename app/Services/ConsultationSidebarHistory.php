@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\ZenConsultation;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 
 /**
@@ -27,15 +28,12 @@ class ConsultationSidebarHistory
             ? min(self::PER_PAGE, max(0, self::FREE_PLAN_LIMIT - $offset))
             : self::PER_PAGE;
 
-        $query = $user->zenConsultations()
+        // Replaces the plan's limit with one more than a page, to tell whether anything is left out.
+        $consultations = $this->visibleConsultations($user)
             ->select(['id', 'concern', 'created_at'])
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
-        if ($user->plan !== User::PLAN_PREMIUM) {
-            $query->where('created_at', '>=', now()->subMonths(3));
-        }
-
-        $consultations = $query->offset($offset)->limit($pageSize + 1)->get();
+            ->offset($offset)
+            ->limit($pageSize + 1)
+            ->get();
         $hasMore = $consultations->count() > $pageSize;
         $reachedPlanLimit = $isFreePlan && $offset + $pageSize >= self::FREE_PLAN_LIMIT;
 
@@ -44,6 +42,26 @@ class ConsultationSidebarHistory
             'nextOffset' => $hasMore && ! $reachedPlanLimit ? $offset + self::PER_PAGE : null,
             'limitedByPlan' => $hasMore && $reachedPlanLimit,
         ];
+    }
+
+    /**
+     * The saved consultations the member's plan can currently see, newest first.
+     *
+     * @return HasMany<ZenConsultation, User>
+     */
+    public function visibleConsultations(User $user): HasMany
+    {
+        $consultations = $user->zenConsultations()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+        if ($user->plan !== User::PLAN_PREMIUM) {
+            $consultations->where('created_at', '>=', now()->subMonths(3));
+        }
+        if ($user->plan === User::PLAN_FREE) {
+            $consultations->limit(self::FREE_PLAN_LIMIT);
+        }
+
+        return $consultations;
     }
 
     /**
