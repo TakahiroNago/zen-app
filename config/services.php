@@ -22,6 +22,15 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    /*
+     * The "mailport" mailer (laravel-app-foundation). The endpoint is the base URL of the MailPort API,
+     * for example https://mailport.example/api.
+     */
+    'mailport' => [
+        'key' => env('MAILPORT_API_KEY'),
+        'endpoint' => env('MAILPORT_ENDPOINT'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

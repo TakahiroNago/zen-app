@@ -65,6 +65,10 @@ return [
             'transport' => 'resend',
         ],
 
+        'mailport' => [
+            'transport' => 'mailport',
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
@@ -81,10 +85,7 @@ return [
 
         'failover' => [
             'transport' => 'failover',
-            'mailers' => [
-                'smtp',
-                'log',
-            ],
+            'mailers' => explode(',', (string) env('MAIL_FAILOVER_MAILERS', 'smtp,log')),
             'retry_after' => 60,
         ],
 
