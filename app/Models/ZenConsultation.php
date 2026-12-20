@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['concern', 'response', 'topic', 'summary', 'share_token_hash', 'share_token', 'share_expires_at', 'contains_personal_info', 'image_number', 'zengo', 'zengo_reading', 'zengo_meaning', 'daily_action'])]
+#[Fillable(['concern', 'response', 'topic', 'summary', 'share_token_hash', 'share_token', 'share_expires_at', 'contains_personal_info', 'ai_concern_has_personal_info', 'ai_response_has_personal_info', 'image_number', 'zengo', 'zengo_reading', 'zengo_meaning', 'daily_action'])]
 #[Hidden(['share_token', 'share_token_hash'])]
 class ZenConsultation extends Model
 {
@@ -36,6 +36,8 @@ class ZenConsultation extends Model
         return [
             'daily_consultation_date' => 'date',
             'contains_personal_info' => 'boolean',
+            'ai_concern_has_personal_info' => 'boolean',
+            'ai_response_has_personal_info' => 'boolean',
             'image_number' => 'integer',
             'share_token' => 'encrypted',
             'share_expires_at' => 'datetime',

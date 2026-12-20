@@ -42,7 +42,13 @@
 
         <section aria-labelledby="answer-heading">
             <h2 class="sr-only" id="answer-heading">{{ __('お答え') }}</h2>
-            <div class="consultation-copy">{!! app(App\Services\ConsultationResponseFormatter::class)->toHtml($consultation['response']) !!}</div>
+            @if ($consultation['response_private'])
+                <p class="question-quote">{{ __('プライバシー保護のため、回答は表示されません。') }}</p>
+            @elseif ($consultation['response'] === null)
+                <p class="question-quote">{{ __('ただいま回答を表示できません。時間をおいて、もう一度お試しください。') }}</p>
+            @else
+                <div class="consultation-copy">{!! app(App\Services\ConsultationResponseFormatter::class)->toHtml($consultation['response']) !!}</div>
+            @endif
         </section>
 
         @include('partials.consultation-daily-action', ['dailyAction' => $consultation['daily_action'] ?? null])

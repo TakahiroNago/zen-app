@@ -77,7 +77,7 @@ test('a guest share link is not issued while the concern cannot be checked', fun
     expect(session('zen_consultations.0'))->not->toHaveKey('share_token');
 });
 
-test('an existing share link of a saved consultation stays up with the concern hidden', function () {
+test('an existing share link of a saved consultation stays up with the concern and the response hidden', function () {
     $consultation = User::factory()->create()->zenConsultations()->create([
         'concern' => '仕事に迷っています',
         'response' => '回答です。',
@@ -92,7 +92,8 @@ test('an existing share link of a saved consultation stays up with the concern h
         ->assertOk()
         ->assertDontSee('仕事に迷っています')
         ->assertSee('プライバシー保護のため、相談文は表示されません。')
-        ->assertSee('回答です。');
+        ->assertDontSee('回答です。')
+        ->assertSee('ただいま回答を表示できません。');
 });
 
 test('the one thing for today is left out while it cannot be checked', function () {

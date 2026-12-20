@@ -19,7 +19,7 @@ function fakeConsultationResponses(): mixed
 {
     return OpenAI::fake([
         CreateResponse::fake(['choices' => [['message' => ['content' => 'A calm answer.']]]]),
-        CreateResponse::fake(['choices' => [['message' => ['content' => '{"topic":"仕事","summary":"要約です。"}']]]]),
+        CreateResponse::fake(['choices' => [['message' => ['content' => '{"topic":"仕事","summary":"要約です。","concern_has_personal_info":false,"response_has_personal_info":false}']]]]),
     ]);
 }
 

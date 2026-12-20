@@ -102,7 +102,7 @@ class PublicConsultationShareService
     }
 
     /**
-     * @return array{concern: ?string, response: string, concern_hidden: bool, image_number: ?int, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}|null
+     * @return array{concern: ?string, response: ?string, concern_hidden: bool, response_private: bool, image_number: ?int, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}|null
      */
     public function find(#[\SensitiveParameter] string $token): ?array
     {
@@ -113,8 +113,8 @@ class PublicConsultationShareService
             ->first();
         if ($savedConsultation !== null) {
             return $this->publicPayload(
-                $savedConsultation->only(['concern', 'response', 'image_number', ...ConsultationHighlights::KEYS]),
-                hideUncheckedConcern: true,
+                $savedConsultation->only(['concern', 'response', 'image_number', 'ai_concern_has_personal_info', 'ai_response_has_personal_info', ...ConsultationHighlights::KEYS]),
+                hideUnchecked: true,
             );
         }
 
@@ -179,58 +179,79 @@ class PublicConsultationShareService
     }
 
     /**
-     * The concern is public only when it was checked and nothing was found. When the check itself
-     * is unavailable, issuing a new link fails (the exception is passed on), while an existing link
-     * of a saved consultation keeps working with the concern hidden ($hideUncheckedConcern).
+     * What the public page may show of a consultation.
      *
-     * @param  array{concern: string, response: string, image_number?: mixed, zengo?: mixed, zengo_reading?: mixed, zengo_meaning?: mixed, daily_action?: mixed}  $consultation
-     * @return array{concern: ?string, response: string, concern_hidden: bool, image_number: ?int, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}
+     * The concern is public only when it was checked and nothing was found, by llm-inspect and by
+     * the model (ZenController). The response is withheld, with response_private set, when the
+     * model found personal information in it, and so is the action for today, which is taken from
+     * the response; otherwise what llm-inspect finds in the response is replaced with placeholders
+     * such as [氏名]. A consultation the model never judged is checked by llm-inspect only.
+     *
+     * When llm-inspect is unavailable, issuing a new link fails (the exception is passed on), while
+     * an existing link of a saved consultation keeps working with the concern and the response
+     * hidden ($hideUnchecked).
+     *
+     * @param  array{concern: string, response: string, image_number?: mixed, ai_concern_has_personal_info?: mixed, ai_response_has_personal_info?: mixed, zengo?: mixed, zengo_reading?: mixed, zengo_meaning?: mixed, daily_action?: mixed}  $consultation
+     * @return array{concern: ?string, response: ?string, concern_hidden: bool, response_private: bool, image_number: ?int, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}
      *
      * @throws PersonalInfoDetectionUnavailable
      */
-    private function publicPayload(#[\SensitiveParameter] array $consultation, bool $hideUncheckedConcern = false): array
+    private function publicPayload(#[\SensitiveParameter] array $consultation, bool $hideUnchecked = false): array
     {
+        $concernIsPrivate = ($consultation['ai_concern_has_personal_info'] ?? false) === true;
+        $responseIsPrivate = ($consultation['ai_response_has_personal_info'] ?? false) === true;
+
         try {
-            $hideConcern = $this->personalInfoDetector->detect($consultation['concern']) !== [];
+            $hideConcern = $concernIsPrivate || $this->personalInfoDetector->detect($consultation['concern']) !== [];
+            $response = $responseIsPrivate ? null : $this->personalInfoDetector->redact($consultation['response']);
         } catch (PersonalInfoDetectionUnavailable $exception) {
-            if (! $hideUncheckedConcern) {
+            if (! $hideUnchecked) {
                 throw $exception;
             }
 
             report($exception);
             $hideConcern = true;
+            $response = null;
         }
 
         $imageNumber = $consultation['image_number'] ?? null;
+        $highlights = $this->highlights->fromStored($consultation);
 
         return [
             'concern' => $hideConcern ? null : $consultation['concern'],
-            'response' => $consultation['response'],
+            'response' => $response,
             'concern_hidden' => $hideConcern,
+            'response_private' => $responseIsPrivate,
             'image_number' => is_int($imageNumber) ? $imageNumber : null,
-            ...$this->highlights->fromStored($consultation),
+            ...$highlights,
+            'daily_action' => $responseIsPrivate ? null : $highlights['daily_action'],
         ];
     }
 
     /**
-     * @return array{concern: ?string, response: string, concern_hidden: bool, image_number: ?int, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}
+     * @return array{concern: ?string, response: ?string, concern_hidden: bool, response_private: bool, image_number: ?int, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}
      */
     private function validatedPayload(#[\SensitiveParameter] mixed $payload): array
     {
         if (
             ! is_array($payload)
             || ! (is_string($payload['concern'] ?? null) || ($payload['concern_hidden'] ?? false) === true)
-            || ! is_string($payload['response'] ?? null)
+            || ! (is_string($payload['response'] ?? null) || ($payload['response_private'] ?? false) === true)
         ) {
             throw new UnexpectedValueException('Cached public consultation has an invalid format.');
         }
 
+        $responseIsPrivate = ($payload['response_private'] ?? false) === true;
+        $highlights = $this->highlights->fromStored($payload);
+
         return [
             'concern' => is_string($payload['concern'] ?? null) ? $payload['concern'] : null,
-            'response' => $payload['response'],
+            'response' => $responseIsPrivate ? null : $payload['response'],
             'concern_hidden' => ($payload['concern_hidden'] ?? false) === true,
+            'response_private' => $responseIsPrivate,
             'image_number' => is_int($payload['image_number'] ?? null) ? $payload['image_number'] : null,
-            ...$this->highlights->fromStored($payload),
+            ...$highlights,
+            'daily_action' => $responseIsPrivate ? null : $highlights['daily_action'],
         ];
     }
 
