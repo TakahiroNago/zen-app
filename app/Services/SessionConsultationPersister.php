@@ -60,6 +60,11 @@ class SessionConsultationPersister
             if (is_int($consultation['image_number'] ?? null)) {
                 $persistedConsultation['image_number'] = $consultation['image_number'];
             }
+            foreach (['ai_concern_has_personal_info', 'ai_response_has_personal_info'] as $judgement) {
+                if (is_bool($consultation[$judgement] ?? null)) {
+                    $persistedConsultation[$judgement] = $consultation[$judgement];
+                }
+            }
             if ($hasTopic) {
                 $persistedConsultation['topic'] = $consultation['topic'];
                 $persistedConsultation['summary'] = $consultation['summary'];

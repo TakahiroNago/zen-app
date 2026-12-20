@@ -34,6 +34,8 @@ function highlightMetadata(array $overrides = []): array
         'summary' => '日々の小さな味わいに目を向ける助言です。',
         'zengo' => ['text' => '日日是好日', 'reading' => 'にちにち これ こうじつ', 'meaning' => '良い日も悪い日も、その日をそのまま味わう'],
         'daily_action' => '好きな飲み物をひとつ選び、ゆっくり味わってみる。',
+        'concern_has_personal_info' => false,
+        'response_has_personal_info' => false,
         ...$overrides,
     ];
 }

@@ -297,6 +297,8 @@
     "メールアドレス・電話番号・住所などの個人情報と思われる内容が含まれています。削除してから送信してください。このまま送信する場合は、下のチェックを入れてください。": "Your message seems to contain personal information such as an email address, phone number, or address. Please remove it before sending. To send it as is, check the box below.",
     "個人情報が含まれていることを理解したうえで、このまま送信する（共有URLでは相談文が非表示になります）": "I understand it contains personal information and want to send it as is (your concern will be hidden on the shared URL)",
     "プライバシー保護のため、相談文は表示されません。": "The concern is hidden to protect privacy.",
+    "プライバシー保護のため、回答は表示されません。": "The response is hidden to protect privacy.",
+    "ただいま回答を表示できません。時間をおいて、もう一度お試しください。": "The response cannot be shown right now. Please try again later.",
     "個人情報と思われる部分を伏せた内容で相談できます。内容をご確認ください。": "You can send your concern with the likely personal information masked. Please review it.",
     "この内容で相談する": "Consult with this text",
     "会社名": "company name",

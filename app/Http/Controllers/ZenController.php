@@ -267,12 +267,12 @@ class ZenController extends Controller
                 );
             }
 
-            $metadata = $isPremiumMember
-                ? [
-                    'topic' => $topic,
-                    ...$this->consultationSummary($concern, $answer),
-                ]
+            [$metadata, $personalInfoJudgement] = $isPremiumMember
+                ? $this->consultationSummary($concern, $answer)
                 : $this->consultationMetadata($concern, $answer);
+            if ($isPremiumMember) {
+                $metadata = ['topic' => $topic, ...$metadata];
+            }
             $leakDetection = $promptLeakDetector->detect(...array_values($metadata));
             if ($leakDetection !== null) {
                 return $this->discardLeakedConsultation(
@@ -284,6 +284,7 @@ class ZenController extends Controller
                 'response' => $answer,
                 'image_number' => random_int(1, ZenConsultation::IMAGE_COUNT),
                 ...$metadata,
+                ...$personalInfoJudgement,
             ];
             if ($user instanceof User) {
                 $creditSummary = $creditService->balance($user);
@@ -459,7 +460,9 @@ class ZenController extends Controller
     }
 
     /**
-     * @return array{summary: string, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}
+     * The summary and highlights, and next to them the model's judgement of personal information.
+     *
+     * @return array{0: array{summary: string, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}, 1: array{ai_concern_has_personal_info: bool, ai_response_has_personal_info: bool}}
      */
     private function consultationSummary(#[\SensitiveParameter] string $concern, #[\SensitiveParameter] string $answer): array
     {
@@ -468,7 +471,8 @@ class ZenController extends Controller
             'messages' => [
                 [
                     'role' => 'system',
-                    'content' => $this->zenPrompt('summary.'.(app()->isLocale('ja') ? 'ja' : 'en')),
+                    'content' => $this->zenPrompt('summary.'.(app()->isLocale('ja') ? 'ja' : 'en'))
+                        .$this->personalInfoJudgementPrompt(),
                 ],
                 [
                     'role' => 'user',
@@ -497,13 +501,18 @@ class ZenController extends Controller
         }
 
         return [
-            'summary' => $summary,
-            ...$this->consultationHighlights($result, $answer),
+            [
+                'summary' => $summary,
+                ...$this->consultationHighlights($result, $answer),
+            ],
+            $this->personalInfoJudgement($result),
         ];
     }
 
     /**
-     * @return array{topic: string, summary: string, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}
+     * The topic, summary and highlights, and next to them the model's judgement of personal information.
+     *
+     * @return array{0: array{topic: string, summary: string, zengo: ?string, zengo_reading: ?string, zengo_meaning: ?string, daily_action: ?string}, 1: array{ai_concern_has_personal_info: bool, ai_response_has_personal_info: bool}}
      */
     private function consultationMetadata(#[\SensitiveParameter] string $concern, #[\SensitiveParameter] string $answer): array
     {
@@ -514,7 +523,7 @@ class ZenController extends Controller
                     'role' => 'system',
                     'content' => $this->consultationTopicPrompt(
                         $this->zenPrompt('metadata.'.(app()->isLocale('ja') ? 'ja' : 'en')),
-                    ),
+                    ).$this->personalInfoJudgementPrompt(),
                 ],
                 [
                     'role' => 'user',
@@ -547,9 +556,41 @@ class ZenController extends Controller
         }
 
         return [
-            'topic' => $topic,
-            'summary' => $summary,
-            ...$this->consultationHighlights($metadata, $answer),
+            [
+                'topic' => $topic,
+                'summary' => $summary,
+                ...$this->consultationHighlights($metadata, $answer),
+            ],
+            $this->personalInfoJudgement($metadata),
+        ];
+    }
+
+    /**
+     * Asks the model, in the call that already summarizes the consultation, whether the concern and
+     * the response contain personal information. It is a second check for the shared page, next to
+     * llm-inspect, and catches what patterns cannot: a name without a title, a nickname.
+     *
+     * This text is appended in code because it is not part of the private prompts: it says nothing
+     * about how the answers are written.
+     */
+    private function personalInfoJudgementPrompt(): string
+    {
+        return app()->isLocale('ja')
+            ? "\n\n上の指定に加えて、次の2項目も必ずJSONオブジェクトに含めてください。concern_has_personal_info には、相談文に特定の個人や組織を指す情報が含まれるなら true、含まれないなら false を設定してください。response_has_personal_info には、回答本文について同じ判定を設定してください。特定の個人や組織を指す情報とは、人名やあだ名、電話番号、メールアドレス、住所、SNSのアカウント、会社名・学校名・店名などの固有名です。上司、同僚、母、友人、恋人のような一般的な呼び方、年齢、職業、禅語とその出典として挙げる歴史上の人物や書物の名前は含めません。"
+            : "\n\nIn addition to the above, always include these two properties in the JSON object. Set concern_has_personal_info to true if the concern contains information that points to a specific person or organization, and to false if it does not. Set response_has_personal_info to the same judgement for the response. Such information is a person's name or nickname, a phone number, an email address, a street address, a social media account, or the proper name of a company, school or shop. General words such as boss, coworker, mother, friend or partner, an age, an occupation, and the names of historical figures or books cited as the source of a Zen saying do not count.";
+    }
+
+    /**
+     * A judgement that is missing or not a boolean counts as "contains": the shared page then hides
+     * the text, and the consultation itself does not fail.
+     *
+     * @return array{ai_concern_has_personal_info: bool, ai_response_has_personal_info: bool}
+     */
+    private function personalInfoJudgement(mixed $output): array
+    {
+        return [
+            'ai_concern_has_personal_info' => ! is_array($output) || ($output['concern_has_personal_info'] ?? null) !== false,
+            'ai_response_has_personal_info' => ! is_array($output) || ($output['response_has_personal_info'] ?? null) !== false,
         ];
     }
 
