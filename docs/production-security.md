@@ -33,6 +33,38 @@
 | `SESSION_ENCRYPT` | `true` | セッション（ゲストの相談内容を含む）をDB上で暗号化する |
 | `SESSION_SECURE_COOKIE` | `true` | HTTPSでのみセッションCookieを送る（HTTPS運用が前提） |
 
+## メール送信（MailPort、予備は SMTP）
+
+本番のメールは MailPort（自作のメール送信 API。配送は Amazon SES の東京リージョン）で送ります。MailPort が断るか、つながらないときは、予備の SMTP で送ります。`mailport` のメーラーは `takahironago/laravel-app-foundation`（0.2 以上）の `MailPortTransport` で、設定は `config/mail.php` と `config/services.php` にあります。
+
+| キー | 本番の値 | 説明 |
+| --- | --- | --- |
+| `MAIL_MAILER` | `failover` | 複数のメーラーを順に試す |
+| `MAIL_FAILOVER_MAILERS` | `mailport,smtp` | 左から順に試す |
+| `MAILPORT_API_KEY` | このアプリ専用の本番用キー | 秘密情報。権限は送信のみ。`.env` にだけ置く |
+| `MAILPORT_ENDPOINT` | `https://mailport.art-full-stack.com/api` | MailPort の API のベース URL |
+| `MAIL_FROM_ADDRESS` | `no-reply@art-full-stack.com` | MailPort に登録したドメインのアドレス。それ以外は MailPort が断る |
+| `MAIL_HOST` などの SMTP の設定 | 以前のまま | 予備として残す |
+
+- 送るメールは、お問い合わせの通知、アカウントの操作の通知、メールアドレス変更の確認です。相談内容（ユーザーの悩みと AI の回答）はメールに含めません。
+- お問い合わせの本文と差出人のアドレスは、MailPort と Amazon SES を経由します。
+- お問い合わせの通知は、Reply-To に差出人のアドレスが入ります。送信元（`no-reply@`）に返信しても届きません。
+- MailPort は添付ファイルと埋め込み画像を扱えません。添付のあるメールは `mailport` で失敗し、予備の SMTP で送られます。
+- 予備の SMTP で送られたメールは、送信元が SMTP のアカウントのアドレスに書き換わることがあります。メールは届いたのに MailPort の「メール」に出ていないときは、予備に回っています。原因は `storage/logs/laravel-YYYY-MM-DD.log` の「The MailPort API returned …」の行に残ります。
+- 元に戻すには、`MAIL_MAILER=smtp` と、`MAIL_FROM_ADDRESS` を SMTP のアカウントのアドレスに戻して、`php artisan optimize` と `php artisan queue:restart` を実行します。
+
+設定を変えたあとの確認（`/var/www/zen` で実行。API キーは先頭の 8 文字だけを表示します）:
+
+```bash
+sudo -u www-data php artisan config:show mail.default             # failover
+sudo -u www-data php artisan config:show mail.mailers.failover    # mailers が mailport、smtp の順
+sudo -u www-data php artisan config:show mail.from                # address が no-reply@art-full-stack.com
+sudo -u www-data env XDG_CONFIG_HOME=/tmp php artisan tinker --execute 'echo substr((string) config("services.mailport.key"), 0, 8), " / ", config("services.mailport.endpoint");'
+```
+
+- artisan は `www-data` で実行します。root で実行したときの問題は「日別ログ（`LOG_STACK=daily`）とファイル権限」を参照してください。
+- tinker は `www-data` のホームに書き込めないので、`XDG_CONFIG_HOME=/tmp` を付けます。付けないと警告だけが出て、結果が表示されません。
+
 ## php.ini（PHP-FPM と CLI）
 
 ```ini
