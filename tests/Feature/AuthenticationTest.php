@@ -627,6 +627,49 @@ test('a user can reset their password from the email notification', function () 
     });
 });
 
+test('password reset link requests are throttled per IP address', function () {
+    Notification::fake();
+
+    foreach (range(1, 5) as $index) {
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.90'])
+            ->post(route('password.email'), ['email' => "unknown-{$index}@example.com"])
+            ->assertRedirect();
+    }
+
+    $user = User::factory()->create();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.90'])
+        ->post(route('password.email'), ['email' => $user->email])
+        ->assertStatus(429)
+        ->assertHeader('Retry-After');
+    Notification::assertNothingSent();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.91'])
+        ->post(route('password.email'), ['email' => $user->email])
+        ->assertRedirect();
+    Notification::assertSentTo($user, ResetPassword::class);
+});
+
+test('password reset submissions are throttled per IP address', function () {
+    $user = User::factory()->create();
+    $attempt = [
+        'token' => 'wrong-token',
+        'email' => $user->email,
+        'password' => 'A-new-strong-password-2026',
+        'password_confirmation' => 'A-new-strong-password-2026',
+    ];
+
+    foreach (range(1, 5) as $unused) {
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.92'])
+            ->post(route('password.update'), $attempt)
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.92'])
+        ->post(route('password.update'), $attempt)
+        ->assertStatus(429);
+});
+
 test('password reset and email verification notifications are written in Japanese', function () {
     App::setLocale('ja');
     $user = User::factory()->create();

@@ -68,7 +68,8 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Short-window limits per IP address. They return 429 with Retry-After and sit in front of the
      * per-user credits and the limits in ConsultationUsageLimiter. History searches cost no credit,
-     * so they are limited per member instead, also by day.
+     * so they are limited per member instead, also by day. Password reset requests and submissions
+     * share one limit: the broker only limits repeated mail to the same address.
      */
     private function configureRateLimiting(): void
     {
@@ -81,6 +82,9 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('registrations', fn (Request $request): Limit => Limit::perHour(10)
+            ->by(app(ConsultationUsageLimiter::class)->hashedIdentifier((string) $request->ip())));
+
+        RateLimiter::for('password-resets', fn (Request $request): Limit => Limit::perMinute(5)
             ->by(app(ConsultationUsageLimiter::class)->hashedIdentifier((string) $request->ip())));
     }
 }
