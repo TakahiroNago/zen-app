@@ -25,6 +25,8 @@ dataset('rule ids', [
     'company' => ['pii.ja.company', PersonalInfoDetector::COMPANY],
     'address' => ['pii.ja.address', PersonalInfoDetector::ADDRESS],
     'credit card' => ['pii.credit_card', PersonalInfoDetector::CREDIT_CARD],
+    'name in katakana' => ['pii.ja.person_name_kana', PersonalInfoDetector::NAME],
+    'individual number' => ['pii.ja.my_number', PersonalInfoDetector::MY_NUMBER],
 ]);
 
 test('each llm-inspect rule is reported as its kind of personal information', function (string $ruleId, string $type) {

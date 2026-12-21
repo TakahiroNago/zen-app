@@ -30,6 +30,8 @@ class PersonalInfoDetector
 
     public const NAME = 'name';
 
+    public const MY_NUMBER = 'my_number';
+
     /**
      * llm-inspect rule id => the kind of personal information it stands for here. A finding of a
      * rule that is not listed (an IP address, an API key, a prompt-injection pattern) is not
@@ -47,6 +49,8 @@ class PersonalInfoDetector
         'pii.phone_intl' => self::PHONE,
         'pii.ja.phone' => self::PHONE,
         'pii.ja.person_name' => self::NAME,
+        'pii.ja.person_name_kana' => self::NAME,
+        'pii.ja.my_number' => self::MY_NUMBER,
     ];
 
     /**
@@ -59,6 +63,7 @@ class PersonalInfoDetector
         self::ADDRESS => '住所',
         self::POSTAL_CODE => '郵便番号',
         self::CREDIT_CARD => 'カード番号',
+        self::MY_NUMBER => 'マイナンバー',
         self::PHONE => '電話番号',
         self::NAME => '氏名',
     ];
