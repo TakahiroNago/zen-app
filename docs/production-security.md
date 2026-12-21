@@ -9,7 +9,7 @@
 | 対策 | 実装箇所 |
 | --- | --- |
 | 例外トレースに関数引数を記録しない（`zend.exception_ignore_args=1` を実行時に設定） | `bootstrap/app.php` |
-| 相談内容を受け取る引数に `#[\SensitiveParameter]` を付与（多層防御） | `ZenController`, `PersonalInfoDetector` など |
+| 相談内容を受け取る引数に `#[\SensitiveParameter]` を付与（多層防御） | `ZenController`, `ConsultationAi`, `PersonalInfoDetector` など |
 | SQL例外のメッセージ・`getBindings()` からバインド値を除去 | `bootstrap/app.php`, `config/database.php` |
 | バリデーション失敗時に `concern` を入力フラッシュしない | `bootstrap/app.php` (`dontFlash`) |
 | 個人情報検出時はリダイレクトせず画面を直接返す（セッションに相談文を保存しない） | `ZenController::respond` |

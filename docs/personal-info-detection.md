@@ -36,7 +36,7 @@
 
 パターン照合では見つからない記述（敬称のない氏名、あだ名など）に備えて、共有ページでは AI の判定も使います。
 
-- 相談のたびに、要約を作る呼び出しの中で、相談文と回答のそれぞれに個人情報が含まれるかを AI に判定させ、相談と一緒に保存します（`ai_concern_has_personal_info`、`ai_response_has_personal_info`）。判定の指示は `ZenController::personalInfoJudgementPrompt` にあり、非公開のプロンプトの後ろに付け足します。
+- 相談のたびに、要約を作る呼び出しの中で、相談文と回答のそれぞれに個人情報が含まれるかを AI に判定させ、相談と一緒に保存します（`ai_concern_has_personal_info`、`ai_response_has_personal_info`）。判定の指示は `ConsultationAi::personalInfoJudgementPrompt` にあり、非公開のプロンプトの後ろに付け足します。
 - 共有ページでは、llm-inspect と AI のどちらかが「含む」としたら隠します。相談文は全体を表示しません。回答は、AI が「含む」としたら全体と「今日のひとつ」を表示せず、そうでなければ llm-inspect が見つけた箇所だけを置き換えます。
 - AI の応答に判定の項目がない、または真偽値でないときは、「含む」として扱います。相談そのものは失敗にしません。
 - この判定を入れる前の相談には判定がありません。その共有ページは llm-inspect だけで検査します。
