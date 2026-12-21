@@ -194,6 +194,18 @@ test('registrations are throttled per IP address', function () {
         ->assertStatus(429);
 });
 
+test('the configured chat model is sent to every AI call', function () {
+    config(['zen.openai_chat_model' => 'another-chat-model']);
+    OpenAI::fake(fakeStandardReadingResponses(1));
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('zen.respond'), ['concern' => 'How is my work?'])
+        ->assertOk();
+
+    OpenAI::assertSent(Chat::class, 2);
+    OpenAI::assertNotSent(Chat::class, fn (string $method, array $parameters): bool => ($parameters['model'] ?? null) !== 'another-chat-model');
+});
+
 test('the output token cap is sent to every AI call only when configured', function (?int $maxCompletionTokens) {
     config(['zen.openai_max_completion_tokens' => $maxCompletionTokens]);
     OpenAI::fake(fakeStandardReadingResponses(1));

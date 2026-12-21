@@ -44,6 +44,12 @@ return [
     ],
 
     /*
+    | Chat model used for every consultation call: the topic, the reading and
+    | the summary.
+    */
+    'openai_chat_model' => env('ZEN_OPENAI_CHAT_MODEL', 'gpt-5.6-luna'),
+
+    /*
     | Optional cap on output tokens per AI API call (max_completion_tokens).
     | Reasoning tokens count towards it, so a value that is too low makes
     | readings fail. Leave unset until the model's limits are confirmed.
