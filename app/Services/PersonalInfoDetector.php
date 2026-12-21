@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoScanner;
+
 /**
  * Tells which kinds of personal information a text seems to contain, and masks them.
  *

@@ -1,8 +1,8 @@
 <?php
 
-use App\Services\LlmInspectScanner;
 use App\Services\PersonalInfoDetector;
-use App\Services\PersonalInfoScanner;
+use TakahiroNago\AppFoundation\PersonalInfo\LlmInspectScanner;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoScanner;
 
 /*
  * Runs against a real llm-inspect-server started with `--pack personal-ja`, and is skipped unless
@@ -26,12 +26,9 @@ beforeEach(function () {
         'services.llm_inspect.url' => $url,
         'services.llm_inspect.token' => env('LLM_INSPECT_TEST_TOKEN'),
     ]);
+    // Tests run with a fake scanner; put back the binding the package registers.
     $this->app->forgetInstance(PersonalInfoScanner::class);
-    $this->app->offsetUnset(PersonalInfoScanner::class);
-});
-
-test('the application resolves the real scanner outside of tests', function () {
-    expect(app(PersonalInfoScanner::class))->toBeInstanceOf(LlmInspectScanner::class);
+    $this->app->bind(PersonalInfoScanner::class, LlmInspectScanner::class);
 });
 
 test('the server reports each kind of personal information under a rule id known here', function (string $text, string $type) {

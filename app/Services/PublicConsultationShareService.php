@@ -8,6 +8,7 @@ use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
 use UnexpectedValueException;
 
 /**

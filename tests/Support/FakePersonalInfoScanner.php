@@ -2,8 +2,8 @@
 
 namespace Tests\Support;
 
-use App\Services\PersonalInfoDetectionUnavailable;
-use App\Services\PersonalInfoScanner;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoScanner;
 
 /**
  * Stands in for llm-inspect-server in tests. It has no rules of its own: a test states which

@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\PersonalInfoDetectionUnavailable;
 use App\Services\PersonalInfoDetector;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
 use Tests\Support\FakePersonalInfoScanner;
 use Tests\TestCase;
 

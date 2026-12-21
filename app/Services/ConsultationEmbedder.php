@@ -7,6 +7,7 @@ use App\Models\ZenConsultationEmbedding;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use OpenAI\Laravel\Facades\OpenAI;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
 use UnexpectedValueException;
 
 /**

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
+
 /**
  * Validates the "今日の禅語" (Zen saying) and "今日のひとつ" (one thing to try today) that are
  * extracted from a consultation answer. Anything that is not grounded in the answer or does not
