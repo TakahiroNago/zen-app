@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('title', __('料金・プラン'))
-@section('main_class', 'history-content')
+@section('main_class', 'content-page')
 
 @section('content')
-    <section class="history-panel plans-panel">
+    <section class="content-panel plans-panel">
         <p class="eyebrow">{{ __('MEMBERSHIP') }}</p>
         <h1>{{ __('料金・プラン') }}</h1>
 

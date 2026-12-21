@@ -105,18 +105,6 @@ document.querySelectorAll('[data-copy-response]').forEach((copyButton) => {
 	});
 });
 
-document.querySelectorAll('[data-local-time]').forEach((timeElement) => {
-	const date = new Date(timeElement.dateTime);
-
-	if (Number.isNaN(date.getTime())) {
-		return;
-	}
-
-	const pad = (value) => String(value).padStart(2, '0');
-
-	timeElement.textContent = `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-});
-
 document.querySelectorAll('[data-local-date]').forEach((timeElement) => {
 	const date = new Date(timeElement.dateTime);
 
@@ -291,7 +279,7 @@ if (historySidebar) {
 					historyObserver.observe(historyMore);
 				}
 			} catch {
-				// The "view all" link below the list still reaches the full history.
+				// What is already listed stays; only loading more stops.
 				stopLoadingHistory();
 			} finally {
 				isLoadingHistory = false;

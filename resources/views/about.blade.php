@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('title', __('心の庵について'))
-@section('main_class', 'history-content')
+@section('main_class', 'content-page')
 
 @section('content')
-    <article class="history-panel about-panel">
+    <article class="content-panel about-panel">
         <p class="eyebrow">{{ __('ABOUT KOKORO NO IORI') }}</p>
         <h1>{{ __('心の庵について') }}</h1>
 
