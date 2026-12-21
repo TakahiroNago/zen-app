@@ -50,6 +50,12 @@ test('the server reports each kind of personal information under a rule id known
     'company suffix' => ['山田商事株式会社に勤めています', PersonalInfoDetector::COMPANY],
     'address' => ['東京都渋谷区神南1丁目2番3号に住んでいます', PersonalInfoDetector::ADDRESS],
     'credit card' => ['4111 1111 1111 1111', PersonalInfoDetector::CREDIT_CARD],
+    'family and given name' => ['田中 太郎さんに相談しました', PersonalInfoDetector::NAME],
+    'name in katakana' => ['タナカさんに相談しました', PersonalInfoDetector::NAME],
+    'company in half-width katakana' => ['ｻﾝﾌﾟﾙ商事株式会社で働いています', PersonalInfoDetector::COMPANY],
+    'phone with parentheses' => ['03(1234)5678に電話が来ます', PersonalInfoDetector::PHONE],
+    'address in kanji numerals' => ['東京都渋谷区神南一丁目二番三号に住んでいます', PersonalInfoDetector::ADDRESS],
+    'individual number' => ['マイナンバーは1234 5678 9018です', PersonalInfoDetector::MY_NUMBER],
 ]);
 
 test('ordinary concerns are not flagged', function (string $text) {
@@ -58,6 +64,8 @@ test('ordinary concerns are not flagged', function (string $text) {
     'age and salary' => ['35歳で年収500万円ですが転職すべきでしょうか'],
     'year' => ['2026年に新しい一歩を踏み出したい'],
     'role words' => ['上司さんやお客様、部長さんとの関係が不安です'],
+    'katakana role words' => ['ママさんやスタッフさんに相談しました'],
+    'a number that only looks like an individual number' => ['注文番号は123456789012です'],
     'prefecture only' => ['東京都に引っ越すべきか迷っています'],
     'plain' => ['人間関係に疲れてしまいました'],
     'english' => ['I feel stuck at work and do not know what to do next.'],
