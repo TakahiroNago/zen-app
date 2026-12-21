@@ -757,3 +757,153 @@ if (consultationWaiting) {
 		}
 	});
 }
+
+// Consultations are posted by script so the answer can be shown while it is written; the waiting
+// screen above covers the page until the first of it arrives. Whatever the server sends that is
+// not a stream is a whole page, exactly what a plain form post would show.
+const ANSWER_STREAM_TYPE = 'application/x-ndjson';
+
+const replaceDocument = (html, url) => {
+	if (url) {
+		window.history.replaceState(null, '', url);
+	}
+
+	document.open();
+	document.write(html);
+	document.close();
+
+	// The window stays the same, so a module that already ran in it is not run again for the new
+	// page. Load it under another address to run it once more.
+	document.querySelectorAll('script[type="module"][src]').forEach((script) => {
+		const rerunUrl = new URL(script.src);
+		rerunUrl.searchParams.set('rerun', String(Date.now()));
+		import(/* @vite-ignore */ rerunUrl.href);
+	});
+};
+
+const showAnswerStream = (concern) => {
+	const template = document.querySelector('template[data-answer-stream-template]');
+	const main = document.querySelector('main.page-content');
+	const view = template?.content.firstElementChild?.cloneNode(true);
+	if (!view || !main) {
+		return null;
+	}
+
+	view.querySelector('[data-answer-stream-concern]').textContent = concern;
+	document.body.classList.remove('welcome-page');
+	main.replaceChildren(view);
+	window.scrollTo({ top: 0 });
+
+	return view;
+};
+
+const failAnswerStream = (view, message) => {
+	const status = view.querySelector('[data-answer-stream-status]');
+
+	view.removeAttribute('aria-busy');
+	status.classList.add('is-error');
+	status.querySelector('[data-answer-stream-status-text]').textContent = message ?? status.dataset.interruptedMessage;
+	view.querySelector('[data-answer-stream-home]').hidden = false;
+};
+
+const readAnswerStream = async (response, concern) => {
+	const reader = response.body.getReader();
+	const decoder = new TextDecoder();
+	let view = null;
+	let pending = '';
+
+	const handleLine = (line) => {
+		if (line.trim() === '') {
+			return false;
+		}
+
+		const event = JSON.parse(line);
+		if (event.type === 'redirect') {
+			// The consultation is saved; its own page shows it, as after a plain form post.
+			window.location.assign(event.url);
+
+			return true;
+		}
+
+		if (event.type === 'page') {
+			replaceDocument(event.html);
+
+			return true;
+		}
+
+		view ??= showAnswerStream(concern);
+		if (!view) {
+			return false;
+		}
+
+		if (event.type === 'delta') {
+			// The server renders the text with the same formatter as the result page.
+			view.querySelector('[data-answer-stream-copy]').innerHTML = event.html;
+
+			return false;
+		}
+
+		failAnswerStream(view, event.message);
+
+		return true;
+	};
+
+	for (;;) {
+		const { done, value } = await reader.read();
+		pending += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+
+		const lines = pending.split('\n');
+		pending = done ? '' : lines.pop();
+		for (const line of lines) {
+			if (handleLine(line)) {
+				return;
+			}
+		}
+
+		if (done) {
+			break;
+		}
+	}
+
+	// The stream ended without its last event: the connection was lost on the way.
+	view ??= showAnswerStream(concern);
+	if (view) {
+		failAnswerStream(view);
+	}
+};
+
+if (window.fetch && window.ReadableStream && window.TextDecoder) {
+	document.querySelectorAll('form[data-answer-stream]').forEach((form) => {
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+
+			const body = new FormData(form);
+			let response;
+			try {
+				response = await fetch(form.action, {
+					method: 'POST',
+					headers: { Accept: `${ANSWER_STREAM_TYPE}, text/html` },
+					body,
+				});
+			} catch {
+				// Nothing came back, so post the form the plain way.
+				form.submit();
+
+				return;
+			}
+
+			try {
+				if (response.headers.get('Content-Type')?.startsWith(ANSWER_STREAM_TYPE) && response.body) {
+					await readAnswerStream(response, String(body.get('concern') ?? ''));
+				} else {
+					replaceDocument(await response.text(), response.redirected ? response.url : null);
+				}
+			} catch {
+				const view = document.querySelector('main.page-content > .reading[aria-busy]') ?? showAnswerStream(String(body.get('concern') ?? ''));
+				if (view) {
+					failAnswerStream(view);
+				}
+			}
+		});
+	});
+}

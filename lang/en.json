@@ -381,5 +381,7 @@
     "現在、意味の近い相談は検索できません。言葉が一致する相談だけを表示しています。": "Searching by meaning is unavailable right now. Only consultations containing your words are shown.",
     "古い相談の一部はまだ検索の準備中です。もう一度検索すると、続きが対象になります。": "Some older consultations are not searchable by meaning yet. Search again to include more of them.",
     "検索の回数が上限に達しました。時間をおいてから再度お試しください。": "You have reached the search limit. Please try again later.",
-    "検索できませんでした。時間をおいて再度お試しください。": "The search failed. Please try again later."
+    "検索できませんでした。時間をおいて再度お試しください。": "The search failed. Please try again later.",
+    "回答の途中で問題が起きました。しばらく時間をおいてから再度お試しください。": "Something went wrong while writing the response. Please try again later.",
+    "接続が途中で切れました。回答は相談の記録から確認できます。": "The connection was lost. You can find the response in your consultation history."
 }

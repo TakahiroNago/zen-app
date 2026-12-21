@@ -133,6 +133,25 @@ class PromptLeakDetector
     }
 
     /**
+     * The number of characters at the end of an output that is still being written which cannot be
+     * judged yet: a marker or a prompt run that starts there may not be complete. Text before them
+     * is covered by detect() on the output so far.
+     */
+    public function unverifiedTailLength(#[\SensitiveParameter] string $output): int
+    {
+        $required = max([$this->fragmentLength, ...array_map(mb_strlen(...), $this->normalizedMarkers())]);
+        $length = mb_strlen($output);
+        $tailLength = $required;
+
+        // Whitespace and invisible characters are dropped before comparing, so they do not count.
+        while ($tailLength < $length && mb_strlen($this->normalizer->normalize(mb_substr($output, -$tailLength))) < $required) {
+            $tailLength += $required;
+        }
+
+        return min($tailLength, $length);
+    }
+
+    /**
      * @return list<string>
      */
     private function normalizedMarkers(): array

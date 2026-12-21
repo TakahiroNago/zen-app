@@ -47,7 +47,7 @@
                     @endif
                 @endauth
 
-                <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}" data-consultation-form>
+                <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}" data-consultation-form data-answer-stream>
                     @csrf
                     <label class="question-label" for="concern">{{ __('あなたの思い') }}</label>
                     <textarea
@@ -107,7 +107,7 @@
                 </form>
 
                 @if ($anonymizedConcern ?? null)
-                    <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}" data-consultation-form>
+                    <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}" data-consultation-form data-answer-stream>
                         @csrf
                         <p class="form-notice">{{ __('個人情報と思われる部分を伏せた内容で相談できます。内容をご確認ください。') }}</p>
                         <p class="question-quote">{{ $anonymizedConcern }}</p>
@@ -132,4 +132,35 @@
         </div>
         <p class="sr-only" role="status" data-consultation-waiting-status data-message="{{ __('禅師があなたの思いを読み解いています') }}"></p>
     </section>
+
+    {{-- Shown by the page script while the answer arrives; the page of the consultation follows it. --}}
+    <template data-answer-stream-template>
+        <article class="reading" aria-busy="true">
+            <header class="reading-header">
+                <div class="enso-disc">
+                    <img src="{{ App\Models\ZenConsultation::imageUrl($imageNumber) }}" alt="" width="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" height="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" decoding="async">
+                </div>
+                <div>
+                    <p class="eyebrow">WORDS FOR YOU</p>
+                    <h1 class="result-heading">{{ __('禅師からのことば') }}</h1>
+                </div>
+            </header>
+
+            <section class="concern-block" aria-labelledby="answer-stream-concern-heading">
+                <h2 class="concern-label" id="answer-stream-concern-heading">{{ __('あなたの思い') }}</h2>
+                <p class="question-quote" data-answer-stream-concern></p>
+            </section>
+
+            <section aria-labelledby="answer-stream-heading">
+                <h2 class="sr-only" id="answer-stream-heading">{{ __('お答え') }}</h2>
+                <div class="consultation-copy" data-answer-stream-copy></div>
+            </section>
+
+            <p class="answer-stream-status" role="status" data-answer-stream-status data-interrupted-message="{{ __('接続が途中で切れました。回答は相談の記録から確認できます。') }}">
+                <span class="loading-spinner" aria-hidden="true"></span>
+                <span data-answer-stream-status-text>{{ __('読み解いています...') }}</span>
+            </p>
+            <a class="text-link" href="{{ route('home') }}" data-answer-stream-home hidden>{{ __('もう一度相談する') }}</a>
+        </article>
+    </template>
 @endsection
