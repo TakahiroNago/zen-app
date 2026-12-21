@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('main_class', 'history-content')
+@section('main_class', 'content-page')
 
 @section('content')
-    <article class="history-panel legal-panel">
+    <article class="content-panel legal-panel">
         <p class="eyebrow">@yield('eyebrow')</p>
         <h1>@yield('title')</h1>
         <p class="legal-updated">{{ __('更新日') }}: {{ app()->isLocale('ja') ? '2026年10月13日' : 'October 13, 2026' }}</p>

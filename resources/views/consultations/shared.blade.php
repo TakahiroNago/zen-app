@@ -2,7 +2,7 @@
 
 @section('title', __('共有されたことば'))
 @section('robots', 'noindex, nofollow, noarchive')
-@section('main_class', 'history-content')
+@section('main_class', 'content-page')
 
 @push('meta')
     <meta name="referrer" content="no-referrer">

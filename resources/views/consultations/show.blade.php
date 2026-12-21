@@ -2,7 +2,7 @@
 
 @section('title', __('相談の記録'))
 @section('robots', 'noindex, nofollow, noarchive')
-@section('main_class', 'history-content')
+@section('main_class', 'content-page')
 @section('history_sidebar', '1')
 
 @section('content')
@@ -36,7 +36,7 @@
 
         @include('partials.consultation-share', ['consultationId' => $consultationId])
 
-        <div class="history-actions">
+        <div class="content-actions">
             <a class="text-link" href="{{ route('home') }}">{{ __('もう一度相談する') }}</a>
             <form method="POST" action="{{ route('consultations.destroy', $consultationId) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ __('この相談の記録を削除しますか？公開用URLも無効になります。') }}">
                 @csrf

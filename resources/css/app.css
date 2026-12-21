@@ -1052,8 +1052,7 @@ svg.action-arrow {
     margin-top: 0;
 }
 
-.question-label,
-.section-label {
+.question-label {
     color: var(--ink);
     font-size: 14px;
     font-weight: 700;
@@ -1756,33 +1755,33 @@ svg.action-arrow {
     margin: 0;
 }
 
-.history-actions {
+.content-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px 28px;
 }
 
-.history-actions .text-link {
+.content-actions .text-link {
     margin-top: 0;
 }
 
-.history-actions form {
+.content-actions form {
     display: flex;
 }
 
-/* ---------- Content pages (history, plans, about, legal) ---------- */
+/* ---------- Content pages (consultation, plans, about, legal) ---------- */
 
-.history-content {
+.content-page {
     align-items: flex-start;
 }
 
-.history-panel {
+.content-panel {
     width: 100%;
     max-width: 880px;
     margin-inline: auto;
 }
 
-.history-panel h1,
+.content-panel h1,
 .admin-panel h1 {
     margin-bottom: 28px;
     font-size: 34px;
@@ -1795,7 +1794,7 @@ svg.action-arrow {
     max-width: 760px;
 }
 
-.history-panel > form .text-link {
+.content-panel > form .text-link {
     margin-top: 24px;
 }
 
@@ -1914,19 +1913,6 @@ svg.action-arrow {
 
 .plan-card:first-child .plan-billing-option input {
     accent-color: var(--gold-text);
-}
-
-.plan-credit-option {
-    display: grid;
-    grid-template-columns: 90px max-content;
-    align-items: center;
-    gap: 12px;
-    margin-block: 8px;
-}
-
-.plan-credit-option .plan-price {
-    margin: 0;
-    white-space: nowrap;
 }
 
 .plan-credit-button {
@@ -2573,7 +2559,7 @@ svg.action-arrow {
     }
 
     .form-panel h1,
-    .history-panel h1,
+    .content-panel h1,
     .admin-panel h1 {
         font-size: 26px;
     }
