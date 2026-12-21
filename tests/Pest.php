@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\PersonalInfoScanner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoScanner;
 use Tests\Support\FakePersonalInfoScanner;
 use Tests\TestCase;
 

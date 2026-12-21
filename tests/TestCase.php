@@ -2,8 +2,8 @@
 
 namespace Tests;
 
-use App\Services\PersonalInfoScanner;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoScanner;
 use Tests\Support\FakePersonalInfoScanner;
 
 abstract class TestCase extends BaseTestCase

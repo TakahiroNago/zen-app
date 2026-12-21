@@ -8,12 +8,12 @@ use App\Services\ConsultationDeletionService;
 use App\Services\ConsultationHighlights;
 use App\Services\ConsultationSearch;
 use App\Services\ConsultationSidebarHistory;
-use App\Services\PersonalInfoDetectionUnavailable;
 use App\Services\PublicConsultationShareService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
 
 class ConsultationHistoryController extends Controller
 {
