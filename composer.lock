@@ -6813,20 +6813,20 @@
         },
         {
             "name": "takahironago/laravel-app-foundation",
-            "version": "v0.2.0",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TakahiroNago/laravel-app-foundation.git",
-                "reference": "ab779c0ea5dbff2f076b3974b872a04e15088c60"
+                "reference": "7c649a1a67d5247cfe8b5e06dbceea09149ab7b7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TakahiroNago/laravel-app-foundation/zipball/ab779c0ea5dbff2f076b3974b872a04e15088c60",
-                "reference": "ab779c0ea5dbff2f076b3974b872a04e15088c60",
+                "url": "https://api.github.com/repos/TakahiroNago/laravel-app-foundation/zipball/7c649a1a67d5247cfe8b5e06dbceea09149ab7b7",
+                "reference": "7c649a1a67d5247cfe8b5e06dbceea09149ab7b7",
                 "shasum": ""
             },
             "require": {
-                "guzzlehttp/guzzle": "^7.8.2 || ^8.0",
+                "guzzlehttp/guzzle": "^7.19.1 || ^8.8.1",
                 "illuminate/auth": "^13.0",
                 "illuminate/console": "^13.0",
                 "illuminate/contracts": "^13.0",
@@ -6835,7 +6835,7 @@
                 "illuminate/mail": "^13.0",
                 "illuminate/routing": "^13.0",
                 "illuminate/support": "^13.0",
-                "php": "^8.3",
+                "php": "^8.4",
                 "stripe/stripe-php": "^22.0"
             },
             "require-dev": {
@@ -6873,12 +6873,12 @@
             "license": [
                 "MIT"
             ],
-            "description": "Account, guest-trial and Stripe webhook building blocks shared by the ZEN and Tarot Laravel applications.",
+            "description": "Account, guest-trial and Stripe webhook building blocks shared by the ZEN (zen-app) and Tsukuyomi Tarot Journal (ec) Laravel applications.",
             "support": {
-                "source": "https://github.com/TakahiroNago/laravel-app-foundation/tree/v0.2.0",
+                "source": "https://github.com/TakahiroNago/laravel-app-foundation/tree/v0.2.1",
                 "issues": "https://github.com/TakahiroNago/laravel-app-foundation/issues"
             },
-            "time": "2026-12-18T15:33:29+00:00"
+            "time": "2026-12-21T02:49:53+00:00"
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",
