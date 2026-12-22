@@ -382,6 +382,16 @@
     "古い相談の一部はまだ検索の準備中です。もう一度検索すると、続きが対象になります。": "Some older consultations are not searchable by meaning yet. Search again to include more of them.",
     "検索の回数が上限に達しました。時間をおいてから再度お試しください。": "You have reached the search limit. Please try again later.",
     "検索できませんでした。時間をおいて再度お試しください。": "The search failed. Please try again later.",
+    "この相談の続きとして、禅師に話します。": "You are continuing this consultation with your Zen guide.",
+    "続きにせず、新しく相談する": "Start a new consultation instead",
+    "この相談の続きを話す": "Continue this consultation",
+    "プレミアムプランでは、この相談の続きを話せます": "With the Premium plan, you can continue this consultation",
+    "相談の続きを話せる": "Continue an earlier consultation",
+    "相談文は:count字まで": "Up to :count characters per consultation",
+    "個人情報と思われる箇所": "What looks like personal information",
+    "前回のひとつ": "One thing from last time",
+    "試してみて、いかがでしたか。": "How did it go when you tried it?",
+    "前回のことばを読み返す": "Read the last response again",
     "回答の途中で問題が起きました。しばらく時間をおいてから再度お試しください。": "Something went wrong while writing the response. Please try again later.",
     "接続が途中で切れました。回答は相談の記録から確認できます。": "The connection was lost. You can find the response in your consultation history."
 }
