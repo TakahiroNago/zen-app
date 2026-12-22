@@ -1785,6 +1785,55 @@ svg.action-arrow {
     line-height: 1.9;
 }
 
+.last-daily-action {
+    margin-top: 28px;
+}
+
+.last-daily-action-note {
+    margin: 0;
+    color: var(--ink-sub);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.last-daily-action-note a,
+.follow-up-notice a {
+    color: var(--green-700);
+    text-underline-offset: 4px;
+}
+
+.follow-up-notice {
+    display: grid;
+    gap: 6px;
+}
+
+.follow-up-notice p {
+    margin: 0;
+}
+
+.follow-up-concern {
+    color: var(--ink-body);
+    overflow-wrap: anywhere;
+}
+
+.personal-info-preview {
+    display: grid;
+    gap: 8px;
+}
+
+.personal-info-preview-label {
+    margin: 0;
+    color: var(--ink-sub);
+    font-size: 13px;
+}
+
+.personal-info-mark {
+    padding: 1px 3px;
+    border-radius: 4px;
+    background: #f6dcd6;
+    color: var(--color-error);
+}
+
 .consultation-share {
     display: grid;
     gap: 12px;

@@ -38,6 +38,7 @@
 
         <div class="content-actions">
             <a class="text-link" href="{{ route('home') }}">{{ __('もう一度相談する') }}</a>
+            @include('partials.consultation-follow-up')
             <form method="POST" action="{{ route('consultations.destroy', $consultationId) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ __('この相談の記録を削除しますか？公開用URLも無効になります。') }}">
                 @csrf
                 @method('DELETE')

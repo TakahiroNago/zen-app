@@ -93,28 +93,60 @@ class PersonalInfoDetector
      */
     public function redact(#[\SensitiveParameter] string $text): string
     {
+        return implode('', array_map(
+            fn (array $segment): string => $segment['type'] === null ? $segment['text'] : '['.$this->label($segment['type']).']',
+            $this->segments($text),
+        ));
+    }
+
+    /**
+     * Splits the text, in order, into the parts that were detected and the parts between them, so
+     * that a page can point at what was found. A part that was not detected has no type.
+     *
+     * @return list<array{text: string, type: ?string}>
+     *
+     * @throws PersonalInfoDetectionUnavailable
+     */
+    public function segments(#[\SensitiveParameter] string $text): array
+    {
         $findings = $this->findings($text);
         usort($findings, fn (array $a, array $b): int => [$a['start'], $b['end']] <=> [$b['start'], $a['end']]);
 
-        $redacted = '';
+        $segments = [];
         $cursor = 0;
 
         foreach ($findings as $finding) {
-            // Overlapping findings share the placeholder of the one that starts first.
+            // Overlapping findings form one part, of the kind of the one that starts first.
             if ($finding['start'] < $cursor) {
                 if ($finding['end'] > $cursor) {
+                    $segments[array_key_last($segments)]['text'] .= substr($text, $cursor, $finding['end'] - $cursor);
                     $cursor = $finding['end'];
                 }
 
                 continue;
             }
 
-            $redacted .= substr($text, $cursor, $finding['start'] - $cursor)
-                .'['.__(self::LABELS[$finding['type']]).']';
+            if ($finding['start'] > $cursor) {
+                $segments[] = ['text' => substr($text, $cursor, $finding['start'] - $cursor), 'type' => null];
+            }
+
+            $segments[] = ['text' => substr($text, $finding['start'], $finding['end'] - $finding['start']), 'type' => $finding['type']];
             $cursor = $finding['end'];
         }
 
-        return $redacted.substr($text, $cursor);
+        if ($cursor < strlen($text)) {
+            $segments[] = ['text' => substr($text, $cursor), 'type' => null];
+        }
+
+        return $segments;
+    }
+
+    /**
+     * The name of a kind of personal information, in the current language.
+     */
+    public function label(string $type): string
+    {
+        return __(self::LABELS[$type]);
     }
 
     /**

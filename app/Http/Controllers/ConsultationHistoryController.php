@@ -71,6 +71,7 @@ class ConsultationHistoryController extends Controller
                 'image_number' => $sessionConsultation['image_number'] ?? null,
                 ...app(ConsultationHighlights::class)->fromStored($sessionConsultation),
             ];
+            $followUp = 'upsell';
         } else {
             $user = $request->user();
 
@@ -82,8 +83,15 @@ class ConsultationHistoryController extends Controller
                 return redirect()->route('verification.notice');
             }
 
-            $consultationData = $this->visibleSavedConsultation($user, $consultation)
+            $savedConsultation = $this->visibleSavedConsultation($user, $consultation);
+            $consultationData = $savedConsultation
                 ->only(['concern', 'response', 'image_number', 'created_at', ...ConsultationHighlights::KEYS]);
+            // Premium members can continue a consultation that has a summary to hand to the model.
+            $followUp = match (true) {
+                $user->plan !== User::PLAN_PREMIUM => 'upsell',
+                $savedConsultation->summary !== null => 'available',
+                default => null,
+            };
         }
 
         // Right after a consultation is answered, its page is the reading with what remains to consult.
@@ -95,12 +103,14 @@ class ConsultationHistoryController extends Controller
                 'consultationId' => $consultation,
                 'creditsRemaining' => $answered['credits_remaining'] ?? null,
                 'isGuest' => ! $request->user() instanceof User,
+                'followUp' => $followUp,
             ]);
         }
 
         return view('consultations.show', [
             'consultation' => $consultationData,
             'consultationId' => $consultation,
+            'followUp' => $followUp,
         ]);
     }
 

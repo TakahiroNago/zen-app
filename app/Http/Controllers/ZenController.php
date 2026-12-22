@@ -58,18 +58,21 @@ class ZenController extends Controller
             'concern' => [
                 'required',
                 'string',
-                'max:'.ZenConsultation::CONCERN_MAX_LENGTH,
+                'max:'.ZenConsultation::concernMaxLengthFor($request->user()),
             ],
             'confirm_personal_info' => ['nullable', 'boolean'],
+            'follow_up_of' => ['nullable', 'integer', 'min:1'],
         ]);
         $concern = $validated['concern'];
 
         try {
             $containsPersonalInfo = $personalInfoDetector->detect($concern) !== [];
             $anonymizedConcern = null;
+            $concernSegments = [];
             if ($containsPersonalInfo && ! $request->boolean('confirm_personal_info')) {
+                $concernSegments = $personalInfoDetector->segments($concern);
                 $anonymizedConcern = $personalInfoDetector->redact($concern);
-                $anonymizedConcern = $personalInfoDetector->detect($anonymizedConcern) === [] && mb_strlen($anonymizedConcern) <= ZenConsultation::CONCERN_MAX_LENGTH
+                $anonymizedConcern = $personalInfoDetector->detect($anonymizedConcern) === [] && mb_strlen($anonymizedConcern) <= ZenConsultation::concernMaxLengthFor($request->user())
                     ? $anonymizedConcern
                     : null;
             }
@@ -93,6 +96,13 @@ class ZenController extends Controller
                 ...$this->consultationFormData($request, $creditService, $guestTrialCreditService),
                 'concernInput' => $concern,
                 'personalInfoDetected' => true,
+                'personalInfoSegments' => array_map(
+                    fn (array $segment): array => [
+                        'text' => $segment['text'],
+                        'label' => $segment['type'] === null ? null : $personalInfoDetector->label($segment['type']),
+                    ],
+                    $concernSegments,
+                ),
                 'anonymizedConcern' => $anonymizedConcern,
                 'errors' => (new ViewErrorBag)->put('default', new MessageBag([
                     'concern' => __('メールアドレス・電話番号・住所などの個人情報と思われる内容が含まれています。削除してから送信してください。このまま送信する場合は、下のチェックを入れてください。'),
@@ -386,7 +396,18 @@ class ZenController extends Controller
                     ->orderByDesc('created_at')
                     ->orderByDesc('id')
                     ->limit(3)
-                    ->get(['summary', 'created_at']);
+                    ->get(['id', 'summary', 'created_at']);
+
+                // A consultation that continues an earlier one always has that one in front of the model,
+                // whatever its topic.
+                $continuedConsultation = $this->followUpConsultation($user, $request->input('follow_up_of'));
+                if ($continuedConsultation !== null) {
+                    $history = $history
+                        ->reject(fn (ZenConsultation $consultation): bool => $consultation->is($continuedConsultation))
+                        ->prepend($continuedConsultation)
+                        ->take(3)
+                        ->values();
+                }
             }
 
             // Leaked output is checked before it reaches the reader, the summary call, the database or the session.
@@ -525,7 +546,7 @@ class ZenController extends Controller
     }
 
     /**
-     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null, imageNumber: int}
+     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null, imageNumber: int, concernMaxLength: int, followUpConsultation: ZenConsultation|null, lastDailyAction: array{id: string, text: string}|null}
      */
     private function consultationFormData(
         Request $request,
@@ -543,7 +564,48 @@ class ZenController extends Controller
             'creditSummary' => $creditSummary,
             'guestCredits' => $guestCredits,
             'imageNumber' => random_int(1, ZenConsultation::IMAGE_COUNT),
+            'concernMaxLength' => ZenConsultation::concernMaxLengthFor($user),
+            'followUpConsultation' => $this->followUpConsultation($user, $request->query('follow') ?? $request->input('follow_up_of')),
+            'lastDailyAction' => $this->lastDailyAction($user),
         ];
+    }
+
+    /**
+     * The earlier consultation a premium member continues, or null when there is nothing to
+     * continue: another plan, not their own consultation, or one without a summary.
+     */
+    private function followUpConsultation(?User $user, mixed $consultationId): ?ZenConsultation
+    {
+        if ($user?->plan !== User::PLAN_PREMIUM || ! is_numeric($consultationId) || (int) $consultationId < 1) {
+            return null;
+        }
+
+        return $user->zenConsultations()
+            ->whereNotNull('summary')
+            ->find((int) $consultationId, ['id', 'user_id', 'concern', 'summary', 'created_at']);
+    }
+
+    /**
+     * The one thing to try from a member's latest consultation, shown again on the next visit.
+     * Guests are left out: their consultations only live in the session.
+     *
+     * @return array{id: string, text: string}|null
+     */
+    private function lastDailyAction(?User $user): ?array
+    {
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        $consultations = $user->zenConsultations();
+        if ($user->plan !== User::PLAN_PREMIUM) {
+            // Older consultations are outside the history these plans can open.
+            $consultations->where('created_at', '>=', now()->subMonths(3));
+        }
+
+        $latest = $consultations->orderByDesc('created_at')->orderByDesc('id')->first(['id', 'daily_action']);
+
+        return filled($latest?->daily_action) ? ['id' => (string) $latest->id, 'text' => $latest->daily_action] : null;
     }
 
     private function guestDeviceToken(Request $request): string
