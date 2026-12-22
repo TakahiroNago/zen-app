@@ -1283,6 +1283,70 @@ svg.action-arrow {
     }
 }
 
+/* ---------- Waiting for a reading ---------- */
+
+.consultation-waiting {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 24px;
+    background: rgb(255 255 255 / 97%);
+    text-align: center;
+    animation: consultation-waiting-in 500ms ease;
+}
+
+.consultation-waiting[hidden] {
+    display: none;
+}
+
+.consultation-waiting-enso {
+    --enso-size: 132px;
+
+    margin-bottom: 18px;
+    animation: consultation-waiting-breathe 8s ease-in-out infinite;
+}
+
+.consultation-waiting-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+}
+
+.consultation-waiting-note {
+    margin: 0;
+    color: var(--ink-sub);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+@keyframes consultation-waiting-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Four seconds in, four seconds out: a pace to breathe along with. */
+@keyframes consultation-waiting-breathe {
+    50% {
+        transform: scale(1.14);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .consultation-waiting,
+    .consultation-waiting-enso {
+        animation: none;
+    }
+}
+
 /* ---------- Toast ---------- */
 
 .toast-region {

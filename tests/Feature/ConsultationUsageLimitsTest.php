@@ -91,7 +91,7 @@ test('members are blocked for an hour after five failed readings and keep their 
     expect(app(ConsultationCreditService::class)->balance($member)['total'])->toBe(1);
 
     $this->travel(61)->minutes();
-    $this->post(route('zen.respond'), ['concern' => 'After an hour?'])->assertOk();
+    $this->followingRedirects()->post(route('zen.respond'), ['concern' => 'After an hour?'])->assertOk();
 
     expect(app(ConsultationCreditService::class)->balance($member)['total'])->toBe(0);
 });
@@ -104,6 +104,7 @@ test('one member reaching the failure limit does not affect other members', func
     OpenAI::fake(fakeStandardReadingResponses(1));
 
     $this->actingAs(User::factory()->create())
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'May I consult?'])
         ->assertOk();
 });
@@ -117,6 +118,7 @@ test('the application-wide limit stops consultations without spending credits an
         $this->flushSession();
         $this->withServerVariables(['REMOTE_ADDR' => $ipAddress])
             ->withCookie('guest_trial_device', str_repeat((string) $index, 64))
+            ->followingRedirects()
             ->post(route('zen.respond'), ['concern' => 'Question?'])
             ->assertOk();
     }
@@ -137,6 +139,7 @@ test('the application-wide limit stops consultations without spending credits an
     $this->travelTo($window === 'hourly' ? now()->addHour()->startOfHour() : now()->addDay()->startOfDay()->addHour());
     $this->actingAs($member)
         ->withServerVariables(['REMOTE_ADDR' => '192.0.2.52'])
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'Next window?'])
         ->assertOk();
 })->with(['hourly', 'daily']);
@@ -199,6 +202,7 @@ test('the configured chat model is sent to every AI call', function () {
     OpenAI::fake(fakeStandardReadingResponses(1));
 
     $this->actingAs(User::factory()->create())
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'How is my work?'])
         ->assertOk();
 
@@ -211,6 +215,7 @@ test('the output token cap is sent to every AI call only when configured', funct
     OpenAI::fake(fakeStandardReadingResponses(1));
 
     $this->actingAs(User::factory()->create())
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'How is my work?'])
         ->assertOk();
 

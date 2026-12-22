@@ -63,7 +63,7 @@ test('consultations work again once the check is back', function () {
     $this->actingAs($user)->post(route('zen.respond'), ['concern' => '仕事に迷っています'])->assertStatus(503);
 
     personalInfoScanner()->unavailable(false);
-    $this->actingAs($user)->post(route('zen.respond'), ['concern' => '仕事に迷っています'])->assertOk()->assertSee('A calm answer.');
+    $this->actingAs($user)->followingRedirects()->post(route('zen.respond'), ['concern' => '仕事に迷っています'])->assertOk()->assertSee('A calm answer.');
 });
 
 test('a guest share link is not issued while the concern cannot be checked', function () {

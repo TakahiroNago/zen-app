@@ -69,6 +69,7 @@ test('a confirmed concern with personal information is sent but hidden on the sh
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), [
             'concern' => '上司の連絡先は boss@example.com です',
             'confirm_personal_info' => '1',
@@ -90,6 +91,7 @@ test('a concern without personal information remains visible on the shared url',
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事に迷っています'])
         ->assertOk();
 
@@ -111,6 +113,7 @@ test('an anonymized suggestion is offered and can be sent without being hidden',
         ->assertSeeInOrder(['data-submitting-label="読み解いています..."', 'data-submitting-label="読み解いています..."'], false);
 
     $response = $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '同僚の[氏名]と上手くいきません'])
         ->assertOk();
 

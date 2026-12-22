@@ -280,12 +280,11 @@ class ZenController extends Controller
             throw $exception;
         }
 
-        return view('zen-result', [
-            ...$consultation,
-            'consultationId' => $consultationId,
-            'creditsRemaining' => $creditsRemaining,
-            'isGuest' => ! $user instanceof User,
-        ]);
+        // Redirected so that reloading or going back to the reading never submits the concern again.
+        // Only the id and the remaining count are flashed, never the concern or the reading.
+        return redirect()
+            ->route('consultations.show', $consultationId)
+            ->with('consultation_answered', ['id' => $consultationId, 'credits_remaining' => $creditsRemaining]);
     }
 
     /**

@@ -59,6 +59,7 @@ test('a consultation without the judgement of the model is stored and hidden on 
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'What should I focus on?'])
         ->assertOk()
         ->assertSee('A useful answer.');
@@ -85,7 +86,7 @@ test('the judgement of the model is asked for in the call that summarizes the co
     ]);
     $user = User::factory()->create();
 
-    $this->actingAs($user)->post(route('zen.respond'), ['concern' => 'What should I focus on?'])->assertOk();
+    $this->actingAs($user)->followingRedirects()->post(route('zen.respond'), ['concern' => 'What should I focus on?'])->assertOk();
 
     $openAi->assertSent(Chat::class, fn (string $method, array $parameters): bool => ($parameters['response_format']['type'] ?? null) === 'json_object'
         && str_contains($parameters['messages'][0]['content'], 'concern_has_personal_info')

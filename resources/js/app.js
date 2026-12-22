@@ -708,12 +708,13 @@ const showSubmittingState = (form) => {
 
 if (questionForm) {
 	const submitButton = questionForm.querySelector('button[type="submit"]');
-	const questionInput = questionForm.querySelector('[data-submit-on-enter]');
+	const questionInput = questionForm.querySelector('[data-submit-shortcut]');
 
+	// Enter alone is a line break, so a stray Enter never spends a consultation; Ctrl/Cmd+Enter submits.
 	questionInput?.addEventListener('keydown', (event) => {
 		if (
 			event.key !== 'Enter'
-			|| event.shiftKey
+			|| !(event.ctrlKey || event.metaKey)
 			|| event.isComposing
 			|| event.keyCode === 229
 		) {
@@ -734,3 +735,25 @@ document.querySelectorAll('form:has(button[data-submitting-label])').forEach((fo
 		showSubmittingState(form);
 	}
 });
+
+const consultationWaiting = document.querySelector('[data-consultation-waiting]');
+
+if (consultationWaiting) {
+	const consultationWaitingStatus = document.querySelector('[data-consultation-waiting-status]');
+
+	document.querySelectorAll('form[data-consultation-form]').forEach((form) => {
+		form.addEventListener('submit', () => {
+			consultationWaiting.hidden = false;
+			if (consultationWaitingStatus) {
+				consultationWaitingStatus.textContent = consultationWaitingStatus.dataset.message;
+			}
+		});
+	});
+
+	// Coming back with the browser's Back button can restore this page as it was left: still waiting.
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted && !consultationWaiting.hidden) {
+			window.location.reload();
+		}
+	});
+}

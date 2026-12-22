@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Models\ZenConsultation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use OpenAI\Laravel\Facades\OpenAI;
+use OpenAI\Resources\Chat;
 use OpenAI\Responses\Chat\CreateResponse;
 
 uses(RefreshDatabase::class);
@@ -54,6 +55,7 @@ test('the result page offers copy and share actions and leads to another consult
     ]);
 
     $response = $this->actingAs(User::factory()->create(['purchased_credits' => 5]))
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事に迷っています'])
         ->assertOk();
 
@@ -72,6 +74,48 @@ test('the result page offers copy and share actions and leads to another consult
             '<a class="primary-action" href="'.route('home').'">',
             '<a class="text-link" href="'.route('home').'#history-sidebar">相談の記録を見る</a>',
         ], false);
+});
+
+test('an answered consultation redirects to its own page, so reloading never submits it again', function () {
+    OpenAI::fake([
+        CreateResponse::fake(['choices' => [['message' => ['content' => '静かな答えです。']]]]),
+        CreateResponse::fake(['choices' => [['message' => ['content' => '{"topic":"仕事","summary":"要約です。"}']]]]),
+    ]);
+    $user = User::factory()->create(['purchased_credits' => 5]);
+
+    $this->actingAs($user)
+        ->post(route('zen.respond'), ['concern' => '仕事に迷っています'])
+        ->assertRedirect($consultationUrl = route('consultations.show', $user->zenConsultations()->sole()->id));
+
+    $this->get($consultationUrl)
+        ->assertOk()
+        ->assertViewIs('zen-result')
+        ->assertSee('静かな答えです。')
+        ->assertSee('相談残り 5回');
+
+    $this->get($consultationUrl)
+        ->assertOk()
+        ->assertViewIs('consultations.show')
+        ->assertSee('静かな答えです。');
+
+    OpenAI::assertSent(Chat::class, 2);
+    expect($user->zenConsultations()->count())->toBe(1);
+});
+
+test('a guest consultation redirects to its page in the session', function () {
+    OpenAI::fake([
+        CreateResponse::fake(['choices' => [['message' => ['content' => '静かな答えです。']]]]),
+        CreateResponse::fake(['choices' => [['message' => ['content' => '{"topic":"仕事","summary":"要約です。"}']]]]),
+    ]);
+
+    $this->post(route('zen.respond'), ['concern' => '仕事に迷っています'])
+        ->assertRedirect($consultationUrl = route('consultations.show', 'session-0'))
+        ->assertSessionMissing('consultation_answered.concern');
+
+    $this->get($consultationUrl)->assertOk()->assertViewIs('zen-result')->assertSee('静かな答えです。');
+    $this->get($consultationUrl)->assertOk()->assertViewIs('consultations.show')->assertSee('静かな答えです。');
+
+    OpenAI::assertSent(Chat::class, 2);
 });
 
 test('the saved consultation page uses the same share actions', function () {
@@ -94,6 +138,7 @@ test('the result page does not lead with another consultation once credits are e
     ]);
 
     $this->actingAs(User::factory()->create())
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事に迷っています'])
         ->assertOk()
         ->assertSee('class="credit-panel"', false)

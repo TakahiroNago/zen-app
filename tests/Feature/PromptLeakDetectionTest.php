@@ -73,6 +73,7 @@ test('prompt markers are sent only in system messages', function () {
     $openAiFake = OpenAI::fake(fakePromptLeakResponses('ゆっくり呼吸を整えましょう。'));
 
     $this->actingAs(User::factory()->create())
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => LEAK_ATTEMPT_CONCERN])
         ->assertOk();
 
@@ -91,6 +92,7 @@ test('a clean answer is shown and stored as before', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事で迷っています。'])
         ->assertOk()
         ->assertViewIs('zen-result')
@@ -199,6 +201,7 @@ test('a discarded consultation refunds the member credit and counts as a member 
     expect(RateLimiter::attempts('member-consultation-failures:'.$user->id))->toBe(1);
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事で迷っています。'])
         ->assertOk()
         ->assertViewIs('zen-result');
@@ -330,6 +333,7 @@ test('a normal markdown answer with its zen saying and daily action is shown and
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事で迷っています。'])
         ->assertOk()
         ->assertViewIs('zen-result')
@@ -436,6 +440,7 @@ test('markers that are too short are ignored and reported without their value', 
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事で迷っています。'])
         ->assertOk()
         ->assertViewIs('zen-result');
@@ -480,6 +485,7 @@ test('a discarded consultation releases the lock for the next consultation', fun
     $lock->release();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '仕事で迷っています。'])
         ->assertViewIs('zen-result');
 });
