@@ -5,7 +5,8 @@
 @section('history_sidebar', '1')
 
 @section('content')
-    <article class="reading">
+    {{-- The concern was answered, so app.js forgets the draft it kept for the form. --}}
+    <article class="reading" data-clear-concern-draft>
         <header class="reading-header">
             <div class="enso-disc">
                 <img src="{{ App\Models\ZenConsultation::imageUrl($image_number ?? null) }}" alt="" width="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" height="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" decoding="async" fetchpriority="high">
@@ -32,6 +33,13 @@
         @include('partials.consultation-daily-action', ['dailyAction' => $daily_action ?? null])
 
         @include('partials.consultation-share', ['consultationId' => $consultationId, 'showSavedLink' => ! $isGuest])
+
+        @if ($isGuest)
+            <p class="guest-save-note">
+                {{ __('会員登録またはログインをすると、この相談が記録に残ります。') }}
+                <a href="{{ route('register') }}">{{ __('無料で会員登録する') }}</a>
+            </p>
+        @endif
 
         @if ($creditsRemaining === 0)
             @include('partials.credit-exhausted-notice', ['isGuest' => $isGuest])

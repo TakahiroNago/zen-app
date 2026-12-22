@@ -88,6 +88,7 @@ test('older consultations are loaded page by page', function () {
         ->assertHeader('Cache-Control', 'no-store, private')
         ->assertJsonCount(2, 'items')
         ->assertJsonPath('items.0.concern', '相談2')
+        ->assertJsonPath('items.0.created_at', fn (mixed $createdAt): bool => is_string($createdAt) && strtotime($createdAt) !== false)
         ->assertJsonPath('items.1.concern', '相談1')
         ->assertJsonPath('next_offset', null)
         ->assertJsonPath('limited_by_plan', false);

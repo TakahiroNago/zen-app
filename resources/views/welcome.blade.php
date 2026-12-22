@@ -49,6 +49,9 @@
 
                 <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}" data-consultation-form data-answer-stream>
                     @csrf
+                    @unless ($canConsult)
+                        @include('partials.credit-exhausted-notice', ['isGuest' => auth()->guest()])
+                    @endunless
                     @if ($followUpConsultation ?? null)
                         <div class="form-notice follow-up-notice">
                             <input type="hidden" name="follow_up_of" value="{{ $followUpConsultation->id }}">
@@ -69,8 +72,10 @@
                         data-auto-grow
                         data-submit-shortcut
                         data-concern-input
+                        data-concern-draft
                         data-character-count-target="concern-character-count"
                         required
+                        @disabled(! $canConsult)
                     >{{ old('concern', $concernInput ?? '') }}</textarea>
                     <div class="question-meta">
                         <p class="question-privacy-note" id="concern-privacy-note">
@@ -104,7 +109,7 @@
                             {{ __('個人情報が含まれていることを理解したうえで、このまま送信する（共有URLでは相談文が非表示になります）') }}
                         </label>
                     @endif
-                    @if (config('zen.concern_hints'))
+                    @if ($canConsult && config('zen.concern_hints'))
                         <div class="concern-hints" role="group" aria-labelledby="concern-hints-label">
                             <span class="concern-hints-label" id="concern-hints-label">{{ __('ヒント') }}</span>
                             @foreach (config('zen.concern_hints') as $hint)
@@ -123,8 +128,6 @@
                         @guest
                             <p class="credit-summary">{{ app()->isLocale('ja') ? __('無料体験の残り').' '.$guestCredits.'回' : __('無料体験の残り: :count回', ['count' => $guestCredits]) }}</p>
                         @endguest
-                    @else
-                        @include('partials.credit-exhausted-notice', ['isGuest' => auth()->guest()])
                     @endif
                 </form>
 

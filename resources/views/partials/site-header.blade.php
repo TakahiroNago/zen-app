@@ -1,3 +1,17 @@
+@php
+    // The other language's version of this page. A page that only answers a form post, or an error
+    // page, has no address of its own to switch, so it leads to the home page.
+    $otherLocale = app()->isLocale('ja') ? 'en' : 'ja';
+    $currentRoute = request()->route();
+    $otherLocaleUrl = request()->isMethod('GET') && $currentRoute?->getName() !== null && str_contains($currentRoute->uri(), '{locale}')
+        ? route($currentRoute->getName(), [
+            ...request()->query(),
+            // Only what the address itself holds: a view route also keeps its view name among its parameters.
+            ...array_intersect_key($currentRoute->parameters(), array_flip($currentRoute->parameterNames())),
+            'locale' => $otherLocale,
+        ])
+        : route('home', ['locale' => $otherLocale]);
+@endphp
 <header class="site-header" data-reveal="header">
     @if ($showHistorySidebar ?? false)
         <button
@@ -24,9 +38,9 @@
         @endauth
         <div class="language-navigation" aria-label="Language">
             @if (app()->isLocale('ja'))
-                <a href="{{ route('home', ['locale' => 'en']) }}" hreflang="en" lang="en">English</a>
+                <a href="{{ $otherLocaleUrl }}" hreflang="en" lang="en">English</a>
             @else
-                <a href="{{ route('home', ['locale' => 'ja']) }}" hreflang="ja" lang="ja">日本語</a>
+                <a href="{{ $otherLocaleUrl }}" hreflang="ja" lang="ja">日本語</a>
             @endif
         </div>
         @auth
@@ -78,9 +92,9 @@
                     </div>
                     <a class="account-popover-link" href="{{ route('account.settings.edit') }}">{{ __('アカウント設定') }}</a>
                     @if (app()->isLocale('ja'))
-                        <a class="account-popover-link account-popover-mobile-only" href="{{ route('home', ['locale' => 'en']) }}" hreflang="en" lang="en">English</a>
+                        <a class="account-popover-link account-popover-mobile-only" href="{{ $otherLocaleUrl }}" hreflang="en" lang="en">English</a>
                     @else
-                        <a class="account-popover-link account-popover-mobile-only" href="{{ route('home', ['locale' => 'ja']) }}" hreflang="ja" lang="ja">日本語</a>
+                        <a class="account-popover-link account-popover-mobile-only" href="{{ $otherLocaleUrl }}" hreflang="ja" lang="ja">日本語</a>
                     @endif
                     @if (auth()->user()->isAdmin())
                         <a class="account-popover-link" href="{{ route('admin.dashboard') }}">{{ __('管理者画面') }}</a>

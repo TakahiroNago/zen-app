@@ -633,6 +633,18 @@ h2 {
     list-style: none;
 }
 
+.history-sidebar-group {
+    margin: 14px 0 4px;
+    padding: 0 12px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+}
+
+.history-sidebar-group:first-child {
+    margin-top: 0;
+}
+
 .history-sidebar-link {
     display: block;
     overflow: hidden;
@@ -976,6 +988,15 @@ svg.action-arrow {
     background: var(--green-100);
 }
 
+/* A hint only fills an empty field, so it is set aside once something is written. */
+.concern-hint:disabled {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: default;
+    opacity: 0.6;
+}
+
 .question-submit-bar {
     margin-top: 6px;
 }
@@ -1070,6 +1091,11 @@ svg.action-arrow {
     font-size: 16px;
     line-height: 1.8;
     transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.question-input:disabled {
+    background: var(--surface);
+    cursor: not-allowed;
 }
 
 .question-input::placeholder {
@@ -1787,6 +1813,18 @@ svg.action-arrow {
 
 .last-daily-action {
     margin-top: 28px;
+}
+
+.guest-save-note {
+    margin: 0;
+    color: var(--ink-sub);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.guest-save-note a {
+    color: var(--green-700);
+    text-underline-offset: 4px;
 }
 
 .last-daily-action-note {

@@ -5,7 +5,7 @@
     if (auth()->check()) {
         $sidebarHistory = $sidebarHistoryService->page(auth()->user());
         $sidebarConsultations = $sidebarHistory['consultations']
-            ->map(fn (App\Models\ZenConsultation $consultation): array => ['id' => (string) $consultation->id, 'concern' => $consultation->concern])
+            ->map(fn (App\Models\ZenConsultation $consultation): array => ['id' => (string) $consultation->id, 'concern' => $consultation->concern, 'created_at' => $consultation->created_at?->toIso8601String()])
             ->all();
     } else {
         $sidebarHistory = ['nextOffset' => null, 'limitedByPlan' => false];
@@ -66,9 +66,16 @@
         @if ($sidebarConsultations === [])
             <p class="history-sidebar-empty">{{ __('まだ相談の記録がありません。') }}</p>
         @else
-            <ul class="history-sidebar-list" data-history-sidebar-list>
+            {{-- app.js adds a heading where the dates move from today to the last seven days to earlier. --}}
+            <ul
+                class="history-sidebar-list"
+                data-history-sidebar-list
+                data-group-today="{{ __('今日') }}"
+                data-group-week="{{ __('過去7日間') }}"
+                data-group-earlier="{{ __('それ以前') }}"
+            >
                 @foreach ($sidebarConsultations as $consultation)
-                    <li>
+                    <li @if ($consultation['created_at'] ?? null) data-created-at="{{ $consultation['created_at'] }}" @endif>
                         <a
                             class="history-sidebar-link"
                             href="{{ route('consultations.show', $consultation['id']) }}"

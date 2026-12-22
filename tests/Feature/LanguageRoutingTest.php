@@ -104,6 +104,32 @@ test('English legal pages render reference translations', function () {
         ->assertSee('Prices and Additional Charges');
 });
 
+test('the language link leads to the same page in the other language', function () {
+    $user = User::factory()->create();
+    $consultation = $user->zenConsultations()->create(['concern' => '家族のこと', 'response' => '回答です。']);
+
+    $this->get('/ja/about')
+        ->assertOk()
+        ->assertSee('href="'.url('/en/about').'" hreflang="en"', false);
+
+    $this->actingAs($user)
+        ->get('/en/consultations/'.$consultation->id)
+        ->assertOk()
+        ->assertSee('href="'.url('/ja/consultations/'.$consultation->id).'" hreflang="ja"', false);
+
+    $this->get('/ja?follow=12')
+        ->assertOk()
+        ->assertSee('href="'.url('/en?follow=12').'" hreflang="en"', false);
+});
+
+test('a page that answers a form post leads to the home page in the other language', function () {
+    personalInfoScanner()->flag('boss@example.com', 'pii.email');
+
+    $this->post('/ja/zen/respond', ['concern' => '上司の連絡先は boss@example.com です'])
+        ->assertUnprocessable()
+        ->assertSee('href="'.route('home', ['locale' => 'en']).'" hreflang="en"', false);
+});
+
 test('the language links point to the localized home pages', function () {
     $this->get('/ja')
         ->assertOk()
