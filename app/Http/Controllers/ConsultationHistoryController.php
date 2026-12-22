@@ -86,6 +86,18 @@ class ConsultationHistoryController extends Controller
                 ->only(['concern', 'response', 'image_number', 'created_at', ...ConsultationHighlights::KEYS]);
         }
 
+        // Right after a consultation is answered, its page is the reading with what remains to consult.
+        // The flash lasts one request, so a reload shows the plain record.
+        $answered = $request->session()->get('consultation_answered');
+        if (is_array($answered) && ($answered['id'] ?? null) === $consultation) {
+            return view('zen-result', [
+                ...$consultationData,
+                'consultationId' => $consultation,
+                'creditsRemaining' => $answered['credits_remaining'] ?? null,
+                'isGuest' => ! $request->user() instanceof User,
+            ]);
+        }
+
         return view('consultations.show', [
             'consultation' => $consultationData,
             'consultationId' => $consultation,

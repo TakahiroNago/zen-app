@@ -29,12 +29,11 @@ test('authenticated consultations are stored with their topic and summary', func
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'What should I focus on?'])
         ->assertOk()
         ->assertViewHas('concern', 'What should I focus on?')
         ->assertViewHas('response', "### A useful interpretation\n\n**One step at a time.**\n\n<script>alert('unsafe')</script>")
-        ->assertViewHas('topic', '仕事')
-        ->assertViewHas('summary', '仕事に関する前向きな助言です。')
         ->assertSee('禅師からのことば')
         ->assertSee('<h3>A useful interpretation</h3>', false)
         ->assertSee('<strong>One step at a time.</strong>', false)
@@ -43,7 +42,9 @@ test('authenticated consultations are stored with their topic and summary', func
         ->assertViewMissing('shareUrl');
 
     $reading = $user->zenConsultations()->sole();
-    expect($reading->share_token_hash)->toBeNull()
+    expect($reading->topic)->toBe('仕事')
+        ->and($reading->summary)->toBe('仕事に関する前向きな助言です。')
+        ->and($reading->share_token_hash)->toBeNull()
         ->and($response->viewData('consultationId'))->toBe((string) $reading->id);
 
     $shareUrl = issueShareUrl($this, $response->viewData('consultationId'));
@@ -131,6 +132,7 @@ test('English consultations use English prompts and store an English summary', f
     $user = User::factory()->create(['preferred_locale' => 'ja']);
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond', ['locale' => 'en']), ['concern' => 'How can I grow in my career?'])
         ->assertOk()
         ->assertSee('Words from your Zen guide')
@@ -203,11 +205,17 @@ test('premium consultations use the three latest summaries from the concern topi
     ]);
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'How can I grow in my career?'])
         ->assertOk()
-        ->assertViewHas('response', 'A history-informed interpretation.')
-        ->assertViewHas('topic', '仕事')
-        ->assertViewHas('summary', '今後に活かせる仕事の助言です。');
+        ->assertViewHas('response', 'A history-informed interpretation.');
+
+    $this->assertDatabaseHas('zen_consultations', [
+        'user_id' => $user->id,
+        'concern' => 'How can I grow in my career?',
+        'topic' => '仕事',
+        'summary' => '今後に活かせる仕事の助言です。',
+    ]);
 
     $openAiFake->assertSent(Chat::class, function (string $method, array $parameters): bool {
         return $method === 'create'
@@ -270,7 +278,7 @@ test('guest consultations stay in the same session and are not written to the da
         ]),
     ]);
 
-    $firstResponse = $this->post(route('zen.respond'), ['concern' => 'First question?'])
+    $firstResponse = $this->followingRedirects()->post(route('zen.respond'), ['concern' => 'First question?'])
         ->assertOk()
         ->assertSee('シェア・リンクをコピー')
         ->assertDontSee('Xでシェア')
@@ -280,7 +288,7 @@ test('guest consultations stay in the same session and are not written to the da
         ->assertDontSee('lineit/share')
         ->assertDontSee('facebook.com/sharer')
         ->assertDontSee('data-copy-consultation-url');
-    $this->post(route('zen.respond'), ['concern' => 'Second question?'])->assertOk();
+    $this->followingRedirects()->post(route('zen.respond'), ['concern' => 'Second question?'])->assertOk();
 
     expect($firstResponse->viewData('consultationId'))->toBe('session-0');
     $shareUrl = issueShareUrl($this, 'session-0');
@@ -331,9 +339,9 @@ test('art is an available consultation topic for metadata', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'How can I express myself through art?'])
-        ->assertOk()
-        ->assertViewHas('topic', '芸術');
+        ->assertOk();
     OpenAI::assertSent(Chat::class, function (string $method, array $parameters): bool {
         return $method === 'create'
             && str_contains($parameters['messages'][0]['content'], '「自分自身」「芸術」「その他」');

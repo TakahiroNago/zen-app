@@ -126,8 +126,8 @@ test('consultations are flagged by whether personal information was detected', f
     $user = User::factory()->create();
     $otherUser = User::factory()->create();
 
-    $this->actingAs($user)->post(route('zen.respond'), ['concern' => '仕事に迷っています'])->assertOk();
-    $this->actingAs($otherUser)->post(route('zen.respond'), ['concern' => '連絡先は boss@example.com', 'confirm_personal_info' => '1'])->assertOk();
+    $this->actingAs($user)->followingRedirects()->post(route('zen.respond'), ['concern' => '仕事に迷っています'])->assertOk();
+    $this->actingAs($otherUser)->followingRedirects()->post(route('zen.respond'), ['concern' => '連絡先は boss@example.com', 'confirm_personal_info' => '1'])->assertOk();
 
     expect($user->zenConsultations()->sole()->contains_personal_info)->toBeFalse()
         ->and($otherUser->zenConsultations()->sole()->contains_personal_info)->toBeTrue();

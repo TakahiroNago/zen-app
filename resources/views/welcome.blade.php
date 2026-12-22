@@ -47,7 +47,7 @@
                     @endif
                 @endauth
 
-                <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}">
+                <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}" data-consultation-form>
                     @csrf
                     <label class="question-label" for="concern">{{ __('あなたの思い') }}</label>
                     <textarea
@@ -59,7 +59,7 @@
                         maxlength="{{ App\Models\ZenConsultation::CONCERN_MAX_LENGTH }}"
                         aria-describedby="concern-privacy-note concern-character-count"
                         data-auto-grow
-                        data-submit-on-enter
+                        data-submit-shortcut
                         data-concern-input
                         data-character-count-target="concern-character-count"
                         required
@@ -107,7 +107,7 @@
                 </form>
 
                 @if ($anonymizedConcern ?? null)
-                    <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}">
+                    <form class="question-form consultation-card" method="POST" action="{{ route('zen.respond') }}" data-consultation-form>
                         @csrf
                         <p class="form-notice">{{ __('個人情報と思われる部分を伏せた内容で相談できます。内容をご確認ください。') }}</p>
                         <p class="question-quote">{{ $anonymizedConcern }}</p>
@@ -121,5 +121,15 @@
                 @endif
             </div>
         </div>
+
+        {{-- Covers the page while a consultation is being answered; app.js shows it on submit. --}}
+        <div class="consultation-waiting" aria-hidden="true" data-consultation-waiting hidden>
+            <div class="enso-disc consultation-waiting-enso">
+                <img src="{{ App\Models\ZenConsultation::imageUrl($imageNumber) }}" alt="" width="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" height="{{ App\Models\ZenConsultation::IMAGE_SIZE }}" decoding="async">
+            </div>
+            <p class="consultation-waiting-title">{{ __('禅師があなたの思いを読み解いています') }}</p>
+            <p class="consultation-waiting-note">{{ __('ゆっくり息を吸って、吐いて。そのまましばらくお待ちください。') }}</p>
+        </div>
+        <p class="sr-only" role="status" data-consultation-waiting-status data-message="{{ __('禅師があなたの思いを読み解いています') }}"></p>
     </section>
 @endsection

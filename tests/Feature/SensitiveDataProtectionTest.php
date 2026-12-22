@@ -138,7 +138,7 @@ test('sessions holding consultations are stored encrypted', function () {
         CreateResponse::fake(['choices' => [['message' => ['content' => '{"topic":"仕事","summary":"要約です。"}']]]]),
     ]);
 
-    $this->post(route('zen.respond'), ['concern' => SENSITIVE_CONCERN])->assertOk();
+    $this->followingRedirects()->post(route('zen.respond'), ['concern' => SENSITIVE_CONCERN])->assertOk();
 
     $payload = DB::table('sessions')->sole()->payload;
     expect((bool) config('session.encrypt'))->toBeTrue()

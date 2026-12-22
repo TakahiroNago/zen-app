@@ -45,6 +45,7 @@ test('the zen saying and the one thing for today are saved and shown on the resu
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '毎日を楽しみたいです'])
         ->assertOk()
         ->assertSeeInOrder(['今日の禅語', '日日是好日', 'にちにち これ こうじつ', '良い日も悪い日も、その日をそのまま味わう', 'id="consultation-copy"', '今日のひとつ', '好きな飲み物をひとつ選び、ゆっくり味わってみる。'], false);
@@ -78,6 +79,7 @@ test('a reading the answer wrote in parentheses after the saying is removed from
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '焦ってしまいます'])
         ->assertOk()
         ->assertSeeInOrder(['今日の禅語', '平常心是道</blockquote>', 'へいじょうしん これどう'], false)
@@ -96,6 +98,7 @@ test('ungrounded or malformed highlights are dropped without failing the consult
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '毎日を楽しみたいです'])
         ->assertOk();
 
@@ -123,6 +126,7 @@ test('English consultations show only the one thing for today', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond', ['locale' => 'en']), ['concern' => 'How can I enjoy each day?'])
         ->assertOk()
         ->assertSee('One thing for today')
@@ -145,6 +149,7 @@ test('premium consultations extract the highlights with the summary', function (
     $user->forceFill(['plan' => User::PLAN_PREMIUM])->save();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => '毎日を楽しみたいです'])
         ->assertOk()
         ->assertSee('日日是好日')
@@ -158,7 +163,7 @@ test('premium consultations extract the highlights with the summary', function (
 test('guest highlights stay in the session and are saved when the guest registers', function () {
     fakeConsultationWithMetadata(highlightMetadata());
 
-    $this->post(route('zen.respond'), ['concern' => '毎日を楽しみたいです'])
+    $this->followingRedirects()->post(route('zen.respond'), ['concern' => '毎日を楽しみたいです'])
         ->assertOk()
         ->assertSee('日日是好日');
 

@@ -68,6 +68,7 @@ test('guests can use one trial reading and are prompted to register afterwards',
 
     $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
         ->withCookie('guest_trial_device', $firstDevice)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'One?'])
         ->assertOk()
         ->assertSee('無料体験はここまでです')
@@ -86,6 +87,7 @@ test('guests can use one trial reading and are prompted to register afterwards',
     $secondDevice = str_repeat('b', 64);
     $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
         ->withCookie('guest_trial_device', $secondDevice)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'New connection?'])
         ->assertOk();
 
@@ -106,6 +108,7 @@ test('guests are limited to ten trial readings per IP address per day even with 
         $this->flushSession();
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.20'])
             ->withCookie('guest_trial_device', str_pad(dechex($index), 64, '0', STR_PAD_LEFT))
+            ->followingRedirects()
             ->post(route('zen.respond'), ['concern' => "Question {$index}?"])
             ->assertOk();
     }
@@ -125,6 +128,7 @@ test('guests are limited to ten trial readings per IP address per day even with 
     $this->flushSession();
     $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.21'])
         ->withCookie('guest_trial_device', str_repeat('e', 64))
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'Question from another network?'])
         ->assertOk();
 
@@ -132,6 +136,7 @@ test('guests are limited to ten trial readings per IP address per day even with 
     $this->flushSession();
     $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.20'])
         ->withCookie('guest_trial_device', str_repeat('f', 64))
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'Question on the next day?'])
         ->assertOk();
 });
@@ -233,6 +238,7 @@ test('purchased credits remain separate and can be spent after daily credits run
     ])->save();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'A question?'])
         ->assertOk()
         ->assertSee('相談残り 100回');
@@ -288,6 +294,7 @@ test('the result page links the entire exhausted member-credit notice to plans',
     ])->save();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'Last question?'])
         ->assertOk()
         ->assertSee('class="credit-panel-primary" href="'.route('plans').'"', false)
@@ -434,6 +441,7 @@ test('premium members can draw without spending daily or purchased credits', fun
     ])->save();
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'How will work go?'])
         ->assertOk()
         ->assertSee('相談回数は無制限です');
@@ -458,7 +466,7 @@ test('premium members are limited to five readings per minute', function () {
 
     $this->actingAs($user);
     foreach (range(1, 5) as $index) {
-        $this->post(route('zen.respond'), ['concern' => "Question {$index}?"])->assertOk();
+        $this->followingRedirects()->post(route('zen.respond'), ['concern' => "Question {$index}?"])->assertOk();
     }
 
     $this->post(route('zen.respond'), ['concern' => 'One more question?'])
@@ -490,6 +498,7 @@ test('premium members are limited to one thousand readings per calendar day', fu
     }
 
     $this->actingAs($user)
+        ->followingRedirects()
         ->post(route('zen.respond'), ['concern' => 'The thousandth question?'])
         ->assertOk();
 
