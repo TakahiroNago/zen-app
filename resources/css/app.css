@@ -1277,6 +1277,32 @@ svg.action-arrow {
     }
 }
 
+/* The line under an answer that is still being written. */
+.answer-stream-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.answer-stream-status .loading-spinner {
+    display: inline-block;
+    border-color: rgb(0 0 0 / 14%);
+    border-top-color: var(--ink-muted);
+    animation: loading-spin 800ms linear infinite;
+}
+
+.answer-stream-status.is-error {
+    color: var(--color-error);
+}
+
+.answer-stream-status.is-error .loading-spinner {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .question-form.is-submitting .loading-spinner {
         animation-duration: 2s;
@@ -1757,6 +1783,55 @@ svg.action-arrow {
     margin: 0;
     font-size: 16px;
     line-height: 1.9;
+}
+
+.last-daily-action {
+    margin-top: 28px;
+}
+
+.last-daily-action-note {
+    margin: 0;
+    color: var(--ink-sub);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.last-daily-action-note a,
+.follow-up-notice a {
+    color: var(--green-700);
+    text-underline-offset: 4px;
+}
+
+.follow-up-notice {
+    display: grid;
+    gap: 6px;
+}
+
+.follow-up-notice p {
+    margin: 0;
+}
+
+.follow-up-concern {
+    color: var(--ink-body);
+    overflow-wrap: anywhere;
+}
+
+.personal-info-preview {
+    display: grid;
+    gap: 8px;
+}
+
+.personal-info-preview-label {
+    margin: 0;
+    color: var(--ink-sub);
+    font-size: 13px;
+}
+
+.personal-info-mark {
+    padding: 1px 3px;
+    border-radius: 4px;
+    background: #f6dcd6;
+    color: var(--color-error);
 }
 
 .consultation-share {

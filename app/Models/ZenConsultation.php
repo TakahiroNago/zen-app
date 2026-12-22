@@ -18,9 +18,19 @@ class ZenConsultation extends Model
 
     public const CONCERN_MAX_LENGTH = 200;
 
+    public const PREMIUM_CONCERN_MAX_LENGTH = 500;
+
     public const IMAGE_COUNT = 16;
 
     public const IMAGE_SIZE = 640;
+
+    /**
+     * How long a concern the user may write: premium members get more room than everyone else.
+     */
+    public static function concernMaxLengthFor(?User $user): int
+    {
+        return $user?->plan === User::PLAN_PREMIUM ? self::PREMIUM_CONCERN_MAX_LENGTH : self::CONCERN_MAX_LENGTH;
+    }
 
     public static function imageUrl(mixed $imageNumber): string
     {

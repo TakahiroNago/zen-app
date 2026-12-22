@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\ZenConsultation;
 use App\Services\ConsultationAi;
+use App\Services\ConsultationAnswerStream;
 use App\Services\ConsultationCreditService;
+use App\Services\ConsultationResponseFormatter;
 use App\Services\ConsultationUsageLimiter;
 use App\Services\PersonalInfoDetector;
 use App\Services\PromptLeakDetector;
 use Closure;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +23,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
 use TakahiroNago\AppFoundation\Services\GuestTrialCreditService;
 use Throwable;
@@ -31,6 +35,8 @@ class ZenController extends Controller
     private const PREMIUM_DAILY_LIMIT = 1000;
 
     private const RESPONSE_LOCK_TTL_SECONDS = 300;
+
+    private const STREAM_CONTENT_TYPE = 'application/x-ndjson';
 
     public function index(
         Request $request,
@@ -47,23 +53,26 @@ class ZenController extends Controller
         PersonalInfoDetector $personalInfoDetector,
         ConsultationUsageLimiter $usageLimiter,
         ConsultationAi $consultationAi,
-    ): View|RedirectResponse|Response {
+    ): View|RedirectResponse|Response|StreamedResponse {
         $validated = $request->validate([
             'concern' => [
                 'required',
                 'string',
-                'max:'.ZenConsultation::CONCERN_MAX_LENGTH,
+                'max:'.ZenConsultation::concernMaxLengthFor($request->user()),
             ],
             'confirm_personal_info' => ['nullable', 'boolean'],
+            'follow_up_of' => ['nullable', 'integer', 'min:1'],
         ]);
         $concern = $validated['concern'];
 
         try {
             $containsPersonalInfo = $personalInfoDetector->detect($concern) !== [];
             $anonymizedConcern = null;
+            $concernSegments = [];
             if ($containsPersonalInfo && ! $request->boolean('confirm_personal_info')) {
+                $concernSegments = $personalInfoDetector->segments($concern);
                 $anonymizedConcern = $personalInfoDetector->redact($concern);
-                $anonymizedConcern = $personalInfoDetector->detect($anonymizedConcern) === [] && mb_strlen($anonymizedConcern) <= ZenConsultation::CONCERN_MAX_LENGTH
+                $anonymizedConcern = $personalInfoDetector->detect($anonymizedConcern) === [] && mb_strlen($anonymizedConcern) <= ZenConsultation::concernMaxLengthFor($request->user())
                     ? $anonymizedConcern
                     : null;
             }
@@ -87,6 +96,13 @@ class ZenController extends Controller
                 ...$this->consultationFormData($request, $creditService, $guestTrialCreditService),
                 'concernInput' => $concern,
                 'personalInfoDetected' => true,
+                'personalInfoSegments' => array_map(
+                    fn (array $segment): array => [
+                        'text' => $segment['text'],
+                        'label' => $segment['type'] === null ? null : $personalInfoDetector->label($segment['type']),
+                    ],
+                    $concernSegments,
+                ),
                 'anonymizedConcern' => $anonymizedConcern,
                 'errors' => (new ViewErrorBag)->put('default', new MessageBag([
                     'concern' => __('メールアドレス・電話番号・住所などの個人情報と思われる内容が含まれています。削除してから送信してください。このまま送信する場合は、下のチェックを入れてください。'),
@@ -107,11 +123,19 @@ class ZenController extends Controller
             );
         }
 
+        $member = $user instanceof User ? $user : null;
+
+        if ($this->wantsStreamedAnswer($request)) {
+            return $this->respondWithStream(
+                $request, $concern, $member, $guestDeviceToken, $creditService, $guestTrialCreditService, $usageLimiter, $consultationAi, $containsPersonalInfo, $lock,
+            );
+        }
+
         try {
             return $this->respondWithLock(
                 $request,
                 $concern,
-                $user instanceof User ? $user : null,
+                $member,
                 $guestDeviceToken,
                 $creditService,
                 $guestTrialCreditService,
@@ -122,6 +146,107 @@ class ZenController extends Controller
         } finally {
             $lock->release();
         }
+    }
+
+    /**
+     * The page script asks for the answer as a stream; a plain form post gets the whole page at once.
+     */
+    private function wantsStreamedAnswer(Request $request): bool
+    {
+        return in_array(self::STREAM_CONTENT_TYPE, $request->getAcceptableContentTypes(), true);
+    }
+
+    /**
+     * Sends the answer while it is written, as one JSON object per line: "delta" events carry text
+     * that has passed the leak check and everything shown so far as HTML. The last event is what a
+     * plain form post would have received: "redirect" with the page of the saved consultation, or
+     * "page" with the form when the answer was discarded. Anything refused before the AI is called
+     * is answered as a plain form post.
+     *
+     * The lock is released when the stream ends, not when this method returns.
+     */
+    private function respondWithStream(
+        Request $request,
+        #[\SensitiveParameter] string $concern,
+        ?User $user,
+        ?string $guestDeviceToken,
+        ConsultationCreditService $creditService,
+        GuestTrialCreditService $guestTrialCreditService,
+        ConsultationUsageLimiter $usageLimiter,
+        ConsultationAi $consultationAi,
+        bool $containsPersonalInfo,
+        Lock $lock,
+    ): RedirectResponse|StreamedResponse {
+        try {
+            $creditBucket = $this->reserveUsage($request, $user, $guestDeviceToken, $creditService, $guestTrialCreditService, $usageLimiter);
+        } catch (Throwable $exception) {
+            $lock->release();
+
+            throw $exception;
+        }
+
+        if ($creditBucket instanceof RedirectResponse) {
+            $lock->release();
+
+            return $creditBucket;
+        }
+
+        return response()->stream(function () use ($request, $concern, $user, $guestDeviceToken, $creditService, $guestTrialCreditService, $usageLimiter, $consultationAi, $containsPersonalInfo, $creditBucket, $lock): void {
+            // A reader who leaves early still gets the consultation they were charged for in their history.
+            ignore_user_abort(true);
+
+            try {
+                $shownText = '';
+                $result = $this->completeConsultation(
+                    $request, $concern, $user, $guestDeviceToken, $creditService, $guestTrialCreditService, $usageLimiter, $consultationAi, $containsPersonalInfo, $creditBucket,
+                    function (string $text) use (&$shownText): void {
+                        $shownText .= $text;
+                        $this->sendStreamEvent([
+                            'type' => 'delta',
+                            'text' => $text,
+                            'html' => app(ConsultationResponseFormatter::class)->toHtml($shownText),
+                        ]);
+                    },
+                );
+
+                if ($result instanceof RedirectResponse) {
+                    // The session was already written when the response started; write what the redirect
+                    // flashed and, for a guest, the new consultation too.
+                    $request->session()->save();
+
+                    $this->sendStreamEvent(['type' => 'redirect', 'url' => $result->getTargetUrl()]);
+                } else {
+                    $this->sendStreamEvent(['type' => 'page', 'html' => (string) $result->getContent()]);
+                }
+            } catch (Throwable $exception) {
+                report($exception);
+
+                $this->sendStreamEvent([
+                    'type' => 'error',
+                    'message' => __('回答の途中で問題が起きました。しばらく時間をおいてから再度お試しください。'),
+                ]);
+            } finally {
+                $lock->release();
+            }
+        }, 200, [
+            'Content-Type' => self::STREAM_CONTENT_TYPE,
+            'Cache-Control' => 'private, no-store',
+            // Tells Nginx to pass each line on at once instead of collecting the response.
+            'X-Accel-Buffering' => 'no',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $event
+     */
+    private function sendStreamEvent(#[\SensitiveParameter] array $event): void
+    {
+        echo json_encode($event, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)."\n";
+
+        if (ob_get_level() > 0) {
+            ob_flush();
+        }
+        flush();
     }
 
     private function respondWithLock(
@@ -135,6 +260,28 @@ class ZenController extends Controller
         ConsultationAi $consultationAi,
         bool $containsPersonalInfo,
     ): View|RedirectResponse|Response {
+        $creditBucket = $this->reserveUsage($request, $user, $guestDeviceToken, $creditService, $guestTrialCreditService, $usageLimiter);
+        if ($creditBucket instanceof RedirectResponse) {
+            return $creditBucket;
+        }
+
+        return $this->completeConsultation(
+            $request, $concern, $user, $guestDeviceToken, $creditService, $guestTrialCreditService, $usageLimiter, $consultationAi, $containsPersonalInfo, $creditBucket,
+        );
+    }
+
+    /**
+     * Applies the limits and takes the credit of one consultation. Returns the credit bucket that
+     * was charged (null for guests), or the redirect that explains why the consultation is refused.
+     */
+    private function reserveUsage(
+        Request $request,
+        ?User $user,
+        ?string $guestDeviceToken,
+        ConsultationCreditService $creditService,
+        GuestTrialCreditService $guestTrialCreditService,
+        ConsultationUsageLimiter $usageLimiter,
+    ): string|RedirectResponse|null {
         $creditBucket = null;
 
         if (! $usageLimiter->consultationsEnabled() || $usageLimiter->globalLimitReached()) {
@@ -203,6 +350,28 @@ class ZenController extends Controller
 
         $usageLimiter->recordGlobalUsage();
 
+        return $creditBucket;
+    }
+
+    /**
+     * Asks the AI, checks what it wrote and saves the consultation. With $onAnswerText the answer is
+     * also handed over while it is written, in pieces that have passed the leak check.
+     *
+     * @param  (Closure(string): void)|null  $onAnswerText
+     */
+    private function completeConsultation(
+        Request $request,
+        #[\SensitiveParameter] string $concern,
+        ?User $user,
+        ?string $guestDeviceToken,
+        ConsultationCreditService $creditService,
+        GuestTrialCreditService $guestTrialCreditService,
+        ConsultationUsageLimiter $usageLimiter,
+        ConsultationAi $consultationAi,
+        bool $containsPersonalInfo,
+        ?string $creditBucket,
+        ?Closure $onAnswerText = null,
+    ): RedirectResponse|Response {
         // Runs at most once per consultation, so a failure while discarding leaked output cannot refund twice.
         $usageRefunded = false;
         $refundUsageOnce = function () use (&$usageRefunded, $user, $creditBucket, $guestDeviceToken, $creditService, $guestTrialCreditService, $usageLimiter): void {
@@ -227,14 +396,41 @@ class ZenController extends Controller
                     ->orderByDesc('created_at')
                     ->orderByDesc('id')
                     ->limit(3)
-                    ->get(['summary', 'created_at']);
+                    ->get(['id', 'summary', 'created_at']);
+
+                // A consultation that continues an earlier one always has that one in front of the model,
+                // whatever its topic.
+                $continuedConsultation = $this->followUpConsultation($user, $request->input('follow_up_of'));
+                if ($continuedConsultation !== null) {
+                    $history = $history
+                        ->reject(fn (ZenConsultation $consultation): bool => $consultation->is($continuedConsultation))
+                        ->prepend($continuedConsultation)
+                        ->take(3)
+                        ->values();
+                }
             }
 
-            $answer = $consultationAi->answer($concern, $isPremiumMember ? $history : null);
-
-            // Leaked output is checked before it reaches the summary call, the database or the session.
+            // Leaked output is checked before it reaches the reader, the summary call, the database or the session.
             $promptLeakDetector = PromptLeakDetector::fromConfig();
-            $leakDetection = $promptLeakDetector->detect($answer);
+            if ($onAnswerText === null) {
+                $answer = $consultationAi->answer($concern, $isPremiumMember ? $history : null);
+                $leakDetection = $promptLeakDetector->detect($answer);
+            } else {
+                $answerStream = new ConsultationAnswerStream($promptLeakDetector);
+                $answer = $consultationAi->streamAnswer($concern, $isPremiumMember ? $history : null, function (string $piece) use ($answerStream, $onAnswerText): bool {
+                    $text = $answerStream->push($piece);
+                    if ($text !== '') {
+                        $onAnswerText($text);
+                    }
+
+                    return $answerStream->detection() === null;
+                });
+                $remainingText = $answerStream->finish();
+                $leakDetection = $answerStream->detection();
+                if ($remainingText !== null && $remainingText !== '') {
+                    $onAnswerText($remainingText);
+                }
+            }
             if ($leakDetection !== null) {
                 return $this->discardLeakedConsultation(
                     $request, $user, $refundUsageOnce, $creditService, $guestTrialCreditService, $concern, $containsPersonalInfo, 'answer', $leakDetection,
@@ -350,7 +546,7 @@ class ZenController extends Controller
     }
 
     /**
-     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null, imageNumber: int}
+     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null, imageNumber: int, concernMaxLength: int, followUpConsultation: ZenConsultation|null, lastDailyAction: array{id: string, text: string}|null}
      */
     private function consultationFormData(
         Request $request,
@@ -368,7 +564,48 @@ class ZenController extends Controller
             'creditSummary' => $creditSummary,
             'guestCredits' => $guestCredits,
             'imageNumber' => random_int(1, ZenConsultation::IMAGE_COUNT),
+            'concernMaxLength' => ZenConsultation::concernMaxLengthFor($user),
+            'followUpConsultation' => $this->followUpConsultation($user, $request->query('follow') ?? $request->input('follow_up_of')),
+            'lastDailyAction' => $this->lastDailyAction($user),
         ];
+    }
+
+    /**
+     * The earlier consultation a premium member continues, or null when there is nothing to
+     * continue: another plan, not their own consultation, or one without a summary.
+     */
+    private function followUpConsultation(?User $user, mixed $consultationId): ?ZenConsultation
+    {
+        if ($user?->plan !== User::PLAN_PREMIUM || ! is_numeric($consultationId) || (int) $consultationId < 1) {
+            return null;
+        }
+
+        return $user->zenConsultations()
+            ->whereNotNull('summary')
+            ->find((int) $consultationId, ['id', 'user_id', 'concern', 'summary', 'created_at']);
+    }
+
+    /**
+     * The one thing to try from a member's latest consultation, shown again on the next visit.
+     * Guests are left out: their consultations only live in the session.
+     *
+     * @return array{id: string, text: string}|null
+     */
+    private function lastDailyAction(?User $user): ?array
+    {
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        $consultations = $user->zenConsultations();
+        if ($user->plan !== User::PLAN_PREMIUM) {
+            // Older consultations are outside the history these plans can open.
+            $consultations->where('created_at', '>=', now()->subMonths(3));
+        }
+
+        $latest = $consultations->orderByDesc('created_at')->orderByDesc('id')->first(['id', 'daily_action']);
+
+        return filled($latest?->daily_action) ? ['id' => (string) $latest->id, 'text' => $latest->daily_action] : null;
     }
 
     private function guestDeviceToken(Request $request): string

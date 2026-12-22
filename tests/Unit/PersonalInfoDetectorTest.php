@@ -73,6 +73,31 @@ test('it replaces personal information with placeholders and leaves the rest unt
         ->toBe('[氏名]に[電話番号]で連絡し、[会社名]の[住所]へ行く。mail: [メールアドレス]');
 });
 
+test('it splits the text into the detected parts and the parts between them', function () {
+    $detector = new PersonalInfoDetector((new FakePersonalInfoScanner)
+        ->flag('田中さん', 'pii.ja.person_name')
+        ->flag('a@example.com', 'pii.email'));
+
+    expect($detector->segments('同僚の田中さんに a@example.com で'))->toBe([
+        ['text' => '同僚の', 'type' => null],
+        ['text' => '田中さん', 'type' => PersonalInfoDetector::NAME],
+        ['text' => 'に ', 'type' => null],
+        ['text' => 'a@example.com', 'type' => PersonalInfoDetector::EMAIL],
+        ['text' => ' で', 'type' => null],
+    ])->and($detector->segments('人間関係に疲れました'))->toBe([['text' => '人間関係に疲れました', 'type' => null]]);
+});
+
+test('overlapping findings form one detected part', function () {
+    $detector = new PersonalInfoDetector((new FakePersonalInfoScanner)
+        ->flag('山田太郎', 'pii.ja.person_name')
+        ->flag('太郎商事', 'pii.ja.company'));
+
+    expect($detector->segments('山田太郎商事へ'))->toBe([
+        ['text' => '山田太郎商事', 'type' => PersonalInfoDetector::NAME],
+        ['text' => 'へ', 'type' => null],
+    ]);
+});
+
 test('placeholders follow the current language', function () {
     app()->setLocale('en');
     $detector = new PersonalInfoDetector((new FakePersonalInfoScanner)->flag('a@example.com', 'pii.email'));

@@ -40,6 +40,17 @@ test('a concern with personal information is stopped before calling OpenAI', fun
     expect($user->zenConsultations()->count())->toBe(0);
 });
 
+test('the detected personal information is pointed out in the concern', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('zen.respond'), ['concern' => '同僚の田中さんの番号は 090-1234-5678 です'])
+        ->assertUnprocessable()
+        ->assertSeeInOrder([
+            '個人情報と思われる箇所',
+            '同僚の<mark class="personal-info-mark" title="氏名">田中さん<span class="sr-only">（氏名）</span></mark>の番号は ',
+            '<mark class="personal-info-mark" title="電話番号">090-1234-5678<span class="sr-only">（電話番号）</span></mark> です',
+        ], false);
+});
+
 test('a concern with personal information is never stored in the session', function () {
     $this->actingAs(User::factory()->create())
         ->post(route('zen.respond'), ['concern' => '同僚の田中さんの番号は 090-1234-5678 です'])

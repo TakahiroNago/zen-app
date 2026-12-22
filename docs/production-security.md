@@ -17,6 +17,7 @@
 | 共有URLはユーザーが「シェア」操作をしたときだけ発行 | `ConsultationHistoryController::share` |
 | `img-src 'self' data:` のCSPで外部画像の読み込みを禁止 | `RestrictImageSources` |
 | AI回答のMarkdownで生HTML・危険なURL・画像を出力しない | `ConsultationResponseFormatter` |
+| 回答を書きながら表示するときも、内部プロンプトの漏えいを検査してから送る（末尾は続きを確認できるまで保留し、検出したらそこで止めて破棄） | `ConsultationAnswerStream`, `PromptLeakDetector` |
 
 ## 推奨する本番 `.env`
 

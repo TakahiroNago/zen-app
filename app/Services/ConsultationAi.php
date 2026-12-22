@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ZenConsultation;
+use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use OpenAI\Laravel\Facades\OpenAI;
 use OpenAI\Responses\Chat\CreateResponse;
@@ -25,7 +26,54 @@ class ConsultationAi
      */
     public function answer(#[\SensitiveParameter] string $concern, ?Collection $history): string
     {
-        $response = $this->createChatCompletion([
+        $response = $this->createChatCompletion($this->answerParameters($concern, $history));
+
+        $answer = $response->choices[0]->message->content;
+        if (! is_string($answer) || trim($answer) === '') {
+            throw new UnexpectedValueException('OpenAI returned no consultation response.');
+        }
+
+        return $answer;
+    }
+
+    /**
+     * The same reading as answer(), handed to $onPiece piece by piece while the model writes it.
+     * Reading stops early when $onPiece returns false; the text received so far is returned.
+     *
+     * @param  Collection<int, ZenConsultation>|null  $history
+     * @param  Closure(string): bool  $onPiece
+     */
+    public function streamAnswer(#[\SensitiveParameter] string $concern, ?Collection $history, Closure $onPiece): string
+    {
+        $stream = OpenAI::chat()->createStreamed($this->withOutputTokenCap($this->answerParameters($concern, $history)));
+
+        $answer = '';
+        foreach ($stream as $response) {
+            $piece = ($response->choices[0] ?? null)?->delta->content;
+            if (! is_string($piece) || $piece === '') {
+                continue;
+            }
+
+            $answer .= $piece;
+            if (! $onPiece($piece)) {
+                return $answer;
+            }
+        }
+
+        if (trim($answer) === '') {
+            throw new UnexpectedValueException('OpenAI returned no consultation response.');
+        }
+
+        return $answer;
+    }
+
+    /**
+     * @param  Collection<int, ZenConsultation>|null  $history
+     * @return array<string, mixed>
+     */
+    private function answerParameters(#[\SensitiveParameter] string $concern, ?Collection $history): array
+    {
+        return [
             'model' => $this->chatModel(),
             'messages' => [
                 [
@@ -45,14 +93,7 @@ class ConsultationAi
                         ),
                 ],
             ],
-        ]);
-
-        $answer = $response->choices[0]->message->content;
-        if (! is_string($answer) || trim($answer) === '') {
-            throw new UnexpectedValueException('OpenAI returned no consultation response.');
-        }
-
-        return $answer;
+        ];
     }
 
     public function topic(#[\SensitiveParameter] string $concern): string
@@ -111,12 +152,21 @@ class ConsultationAi
      */
     private function createChatCompletion(#[\SensitiveParameter] array $parameters): CreateResponse
     {
+        return OpenAI::chat()->create($this->withOutputTokenCap($parameters));
+    }
+
+    /**
+     * @param  array<string, mixed>  $parameters
+     * @return array<string, mixed>
+     */
+    private function withOutputTokenCap(#[\SensitiveParameter] array $parameters): array
+    {
         $maxCompletionTokens = config('zen.openai_max_completion_tokens');
         if (is_int($maxCompletionTokens) && $maxCompletionTokens > 0) {
             $parameters['max_completion_tokens'] = $maxCompletionTokens;
         }
 
-        return OpenAI::chat()->create($parameters);
+        return $parameters;
     }
 
     private function zenPrompt(string $name): string

@@ -48,6 +48,58 @@ test('concerns longer than the shared maximum length are rejected', function () 
         ->assertSessionHasErrors('concern');
 });
 
+test('premium members may write a longer concern than everyone else', function () {
+    $premiumMember = User::factory()->create();
+    $premiumMember->forceFill(['plan' => User::PLAN_PREMIUM])->save();
+    OpenAI::fake([
+        CreateResponse::fake(['choices' => [['message' => ['content' => '仕事']]]]),
+        CreateResponse::fake(['choices' => [['message' => ['content' => '静かな答えです。']]]]),
+        CreateResponse::fake(['choices' => [['message' => ['content' => '{"summary":"要約です。"}']]]]),
+    ]);
+    $longConcern = str_repeat('あ', ZenConsultation::PREMIUM_CONCERN_MAX_LENGTH);
+
+    $this->actingAs($premiumMember)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('maxlength="'.ZenConsultation::PREMIUM_CONCERN_MAX_LENGTH.'"', false)
+        ->assertSee('<span data-character-count>0</span> / '.ZenConsultation::PREMIUM_CONCERN_MAX_LENGTH, false);
+
+    $this->post(route('zen.respond'), ['concern' => $longConcern])->assertRedirect()->assertSessionHasNoErrors();
+    expect($premiumMember->zenConsultations()->sole()->concern)->toBe($longConcern);
+
+    $this->post(route('zen.respond'), ['concern' => $longConcern.'あ'])->assertSessionHasErrors('concern');
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('zen.respond'), ['concern' => str_repeat('あ', ZenConsultation::CONCERN_MAX_LENGTH + 1)])
+        ->assertSessionHasErrors('concern');
+});
+
+test('the home page shows a member the one thing to try from their latest consultation', function () {
+    $user = User::factory()->create();
+    $user->zenConsultations()->create(['concern' => '古い相談', 'response' => '回答です。', 'daily_action' => '古いひとつ'])
+        ->forceFill(['created_at' => now()->subDays(2)])->save();
+    $latest = $user->zenConsultations()->create(['concern' => '新しい相談', 'response' => '回答です。', 'daily_action' => '寝る前に深呼吸を三回する']);
+
+    $this->actingAs($user)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('前回のひとつ')
+        ->assertSee('寝る前に深呼吸を三回する')
+        ->assertSee('href="'.route('consultations.show', $latest->id).'"', false)
+        ->assertDontSee('古いひとつ');
+});
+
+test('the home page shows no reminder when the latest consultation has nothing to try', function () {
+    $user = User::factory()->create();
+    $user->zenConsultations()->create(['concern' => '古い相談', 'response' => '回答です。', 'daily_action' => '古いひとつ'])
+        ->forceFill(['created_at' => now()->subDays(2)])->save();
+    $user->zenConsultations()->create(['concern' => '新しい相談', 'response' => '回答です。']);
+
+    $this->actingAs($user)->get(route('home'))->assertOk()->assertDontSee('前回のひとつ');
+    auth()->logout();
+    $this->get(route('home'))->assertOk()->assertDontSee('前回のひとつ');
+});
+
 test('the result page offers copy and share actions and leads to another consultation', function () {
     OpenAI::fake([
         CreateResponse::fake(['choices' => [['message' => ['content' => '静かな答えです。']]]]),

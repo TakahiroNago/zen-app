@@ -32,6 +32,8 @@
                 <p>&bull; {{ __('相談回数無制限') }}</p>
                 <p>&bull; {{ __('すべての相談の記録') }}</p>
                 <p>&bull; {{ __('過去の相談を踏まえた回答') }}</p>
+                <p>&bull; {{ __('相談の続きを話せる') }}</p>
+                <p>&bull; {{ __('相談文は:count字まで', ['count' => App\Models\ZenConsultation::PREMIUM_CONCERN_MAX_LENGTH]) }}</p>
                 @if (auth()->check() && auth()->user()->stripe_subscription_id !== null && auth()->user()->plan === \App\Models\User::PLAN_LITE && ! auth()->user()->stripe_cancel_at_period_end && auth()->user()->stripe_scheduled_plan === null && auth()->user()->stripe_scheduled_interval === null && config('services.stripe.secret') && (config('services.stripe.prices.premium') || config('services.stripe.prices.premium_yearly')))
                     <form method="POST" action="{{ route('billing.plan.change') }}" data-plan-change-form>
                         @csrf
