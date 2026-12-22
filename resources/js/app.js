@@ -71,6 +71,18 @@ document.querySelectorAll('[data-concern-hint]').forEach((hintButton) => {
 	});
 });
 
+document.querySelectorAll('[data-concern-input]').forEach((concernInput) => {
+	const hintButtons = concernInput.form?.querySelectorAll('[data-concern-hint]') ?? [];
+	const updateHintButtons = () => {
+		hintButtons.forEach((hintButton) => {
+			hintButton.disabled = concernInput.value.trim() !== '';
+		});
+	};
+
+	concernInput.addEventListener('input', updateHintButtons);
+	updateHintButtons();
+});
+
 document.querySelectorAll('button[data-requires-input]').forEach((submitButton) => {
 	const concernInput = submitButton.form?.querySelector('[data-concern-input]');
 	if (!concernInput) {
@@ -219,6 +231,34 @@ if (historySidebar) {
 	const historyList = historySidebar.querySelector('[data-history-sidebar-list]');
 	const historyMore = historySidebar.querySelector('[data-history-sidebar-more]');
 
+	// The list is newest first, so a heading goes in front of the first consultation of each period,
+	// by the reader's own clock: today, the seven days before, and everything earlier.
+	const startOfToday = new Date();
+	startOfToday.setHours(0, 0, 0, 0);
+	const startOfWeek = new Date(startOfToday);
+	startOfWeek.setDate(startOfWeek.getDate() - 7);
+	let lastHistoryGroup = null;
+
+	const addHistoryGroupHeading = (listItem) => {
+		const createdAt = new Date(listItem.dataset.createdAt ?? '');
+		if (Number.isNaN(createdAt.getTime())) {
+			return;
+		}
+
+		const group = createdAt >= startOfToday ? 'Today' : createdAt >= startOfWeek ? 'Week' : 'Earlier';
+		if (group === lastHistoryGroup) {
+			return;
+		}
+
+		lastHistoryGroup = group;
+		const heading = document.createElement('li');
+		heading.className = 'history-sidebar-group';
+		heading.textContent = historyList.dataset[`group${group}`];
+		listItem.before(heading);
+	};
+
+	historyList?.querySelectorAll('li[data-created-at]').forEach(addHistoryGroupHeading);
+
 	if (historyList && historyMore && 'IntersectionObserver' in window) {
 		let isLoadingHistory = false;
 
@@ -262,8 +302,10 @@ if (historySidebar) {
 					link.textContent = item.concern;
 
 					const listItem = document.createElement('li');
+					listItem.dataset.createdAt = item.created_at;
 					listItem.append(link);
 					historyList.append(listItem);
+					addHistoryGroupHeading(listItem);
 				});
 
 				if (page.limited_by_plan) {
@@ -735,6 +777,65 @@ document.querySelectorAll('form:has(button[data-submitting-label])').forEach((fo
 		showSubmittingState(form);
 	}
 });
+
+const deleteConsultationDialog = document.querySelector('[data-delete-consultation-dialog]');
+const deleteConsultationForm = document.querySelector('[data-delete-consultation-form]');
+
+if (deleteConsultationDialog && deleteConsultationForm) {
+	deleteConsultationForm.addEventListener('submit', (event) => {
+		event.preventDefault();
+		deleteConsultationDialog.showModal();
+	});
+
+	deleteConsultationDialog.querySelector('[data-delete-consultation-cancel]').addEventListener('click', () => {
+		deleteConsultationDialog.close();
+	});
+
+	deleteConsultationDialog.querySelector('[data-delete-consultation-confirm]').addEventListener('click', () => {
+		deleteConsultationDialog.close();
+		// submit() does not fire the submit event, so the dialog is not opened again.
+		deleteConsultationForm.submit();
+	});
+}
+
+// A concern that is being written is kept for this tab, so that leaving the page (to log in, to
+// switch the language) does not lose it. It is forgotten once it is answered, and on logging out.
+const CONCERN_DRAFT_KEY = 'zen-concern-draft';
+const concernDraftInput = document.querySelector('[data-concern-draft]:not(:disabled)');
+
+try {
+	if (document.querySelector('[data-clear-concern-draft]')) {
+		window.sessionStorage.removeItem(CONCERN_DRAFT_KEY);
+	}
+
+	if (concernDraftInput) {
+		const draft = window.sessionStorage.getItem(CONCERN_DRAFT_KEY);
+		if (concernDraftInput.value === '' && draft) {
+			concernDraftInput.value = draft.slice(0, concernDraftInput.maxLength);
+			concernDraftInput.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+
+		concernDraftInput.addEventListener('input', () => {
+			try {
+				window.sessionStorage.setItem(CONCERN_DRAFT_KEY, concernDraftInput.value);
+			} catch {
+				// Without storage the draft only lasts for this page.
+			}
+		});
+	}
+
+	document.querySelectorAll('form[action$="/logout"]').forEach((form) => {
+		form.addEventListener('submit', () => {
+			try {
+				window.sessionStorage.removeItem(CONCERN_DRAFT_KEY);
+			} catch {
+				// Nothing was kept.
+			}
+		});
+	});
+} catch {
+	// Storage is unavailable (private mode, blocked): the form simply starts empty.
+}
 
 const consultationWaiting = document.querySelector('[data-consultation-waiting]');
 

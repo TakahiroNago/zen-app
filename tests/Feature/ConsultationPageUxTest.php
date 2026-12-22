@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Models\ZenConsultation;
+use App\Services\ConsultationCreditService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use OpenAI\Laravel\Facades\OpenAI;
 use OpenAI\Resources\Chat;
@@ -98,6 +99,49 @@ test('the home page shows no reminder when the latest consultation has nothing t
     $this->actingAs($user)->get(route('home'))->assertOk()->assertDontSee('前回のひとつ');
     auth()->logout();
     $this->get(route('home'))->assertOk()->assertDontSee('前回のひとつ');
+});
+
+test('the home page sets the form aside once no consultations are left', function () {
+    $user = User::factory()->create();
+    app(ConsultationCreditService::class)->consume($user);
+
+    $this->actingAs($user)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder(['class="credit-panel"', '<textarea'], false)
+        ->assertSee('data-concern-draft', false)
+        ->assertSee(' disabled', false)
+        ->assertDontSee('data-concern-hint', false)
+        ->assertDontSee('data-requires-input', false);
+});
+
+test('a guest is told on the result page that signing up keeps the consultation', function () {
+    OpenAI::fake([
+        CreateResponse::fake(['choices' => [['message' => ['content' => '静かな答えです。']]]]),
+        CreateResponse::fake(['choices' => [['message' => ['content' => '{"topic":"仕事","summary":"要約です。"}']]]]),
+    ]);
+
+    $this->followingRedirects()
+        ->post(route('zen.respond'), ['concern' => '仕事に迷っています'])
+        ->assertOk()
+        ->assertSee('data-clear-concern-draft', false)
+        ->assertSee('会員登録またはログインをすると、この相談が記録に残ります。')
+        ->assertSee('href="'.route('register').'"', false);
+
+    $this->actingAs(User::factory()->create(['purchased_credits' => 5]))
+        ->get(route('home'))
+        ->assertDontSee('会員登録またはログインをすると、この相談が記録に残ります。');
+});
+
+test('the history sidebar carries the date of each saved consultation for its headings', function () {
+    $user = User::factory()->create();
+    $consultation = $user->zenConsultations()->create(['concern' => '家族のこと', 'response' => '回答です。']);
+
+    $this->actingAs($user)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-group-today="今日"', false)
+        ->assertSee('data-created-at="'.$consultation->created_at->toIso8601String().'"', false);
 });
 
 test('the result page offers copy and share actions and leads to another consultation', function () {

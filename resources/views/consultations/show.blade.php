@@ -39,7 +39,7 @@
         <div class="content-actions">
             <a class="text-link" href="{{ route('home') }}">{{ __('もう一度相談する') }}</a>
             @include('partials.consultation-follow-up')
-            <form method="POST" action="{{ route('consultations.destroy', $consultationId) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ __('この相談の記録を削除しますか？公開用URLも無効になります。') }}">
+            <form method="POST" action="{{ route('consultations.destroy', $consultationId) }}" data-delete-consultation-form>
                 @csrf
                 @method('DELETE')
                 <button class="text-link" type="submit">{{ __('この記録を削除する') }}</button>
@@ -47,3 +47,14 @@
         </div>
     </article>
 @endsection
+
+@push('page_end')
+    <dialog class="confirm-dialog" data-delete-consultation-dialog aria-labelledby="delete-consultation-dialog-title">
+        <h2 class="danger-title" id="delete-consultation-dialog-title">{{ __('この記録を削除する') }}</h2>
+        <p>{{ __('この相談の記録を削除しますか？公開用URLも無効になります。') }}</p>
+        <div class="confirm-dialog-actions">
+            <button class="secondary-action" type="button" data-delete-consultation-cancel>{{ __('キャンセル') }}</button>
+            <button class="danger-action" type="button" data-delete-consultation-confirm>{{ __('記録を削除する') }}</button>
+        </div>
+    </dialog>
+@endpush

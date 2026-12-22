@@ -31,6 +31,7 @@ class ConsultationHistoryController extends Controller
             'items' => $page['consultations']->map(fn (ZenConsultation $consultation): array => [
                 'concern' => $consultation->concern,
                 'url' => route('consultations.show', $consultation->id),
+                'created_at' => $consultation->created_at->toIso8601String(),
             ]),
             'next_offset' => $page['nextOffset'],
             'limited_by_plan' => $page['limitedByPlan'],

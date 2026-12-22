@@ -58,8 +58,13 @@ test('a user can delete a consultation and its share link', function () {
     $this->actingAs($user)
         ->get(route('consultations.show', $consultation->id))
         ->assertOk()
-        ->assertSee('onsubmit="return confirm(this.dataset.confirm)"', false)
-        ->assertSee('data-confirm="この相談の記録を削除しますか？公開用URLも無効になります。"', false);
+        ->assertSee('data-delete-consultation-form', false)
+        ->assertSeeInOrder([
+            'data-delete-consultation-dialog',
+            'この相談の記録を削除しますか？公開用URLも無効になります。',
+            'data-delete-consultation-cancel',
+            'data-delete-consultation-confirm',
+        ], false);
     $shareUrl = issueShareUrl($this, $consultation->id);
     $this->get($shareUrl)->assertOk();
 
