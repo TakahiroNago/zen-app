@@ -445,7 +445,7 @@ h2 {
     color: var(--vermilion);
 }
 
-.account-popover-mobile-only {
+.account-navigation .account-popover-mobile-only {
     display: none;
 }
 
@@ -2647,7 +2647,7 @@ svg.action-arrow {
         display: none;
     }
 
-    .account-popover-mobile-only {
+    .account-navigation .account-popover-mobile-only {
         display: block;
     }
 
