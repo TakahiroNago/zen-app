@@ -1,4 +1,4 @@
-{{-- One thing to try today, taken from the answer. Expects $dailyAction (nullable). --}}
+{{-- One thing to try today, taken from the answer. Expects $dailyAction (nullable). With $outcomeConsultationId, the member can record how it went ($outcome, nullable). --}}
 @if (filled($dailyAction ?? null))
     <section class="daily-action" aria-labelledby="daily-action-heading">
         <span class="daily-action-icon" aria-hidden="true">
@@ -7,6 +7,9 @@
         <div class="daily-action-copy">
             <h2 class="daily-action-label" id="daily-action-heading">{{ __('今日のひとつ') }}</h2>
             <p class="daily-action-text">{{ $dailyAction }}</p>
+            @if (filled($outcomeConsultationId ?? null))
+                @include('partials.daily-action-outcome', ['consultationId' => $outcomeConsultationId, 'outcome' => $outcome ?? null])
+            @endif
         </div>
     </section>
 @endif

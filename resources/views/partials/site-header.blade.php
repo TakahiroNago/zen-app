@@ -90,6 +90,7 @@
                             <span class="account-profile-email">{{ auth()->user()->email }}</span>
                         </div>
                     </div>
+                    <a class="account-popover-link" href="{{ route('review') }}">{{ __('振り返り') }}</a>
                     <a class="account-popover-link" href="{{ route('account.settings.edit') }}">{{ __('アカウント設定') }}</a>
                     @if (app()->isLocale('ja'))
                         <a class="account-popover-link account-popover-mobile-only" href="{{ $otherLocaleUrl }}" hreflang="en" lang="en">English</a>

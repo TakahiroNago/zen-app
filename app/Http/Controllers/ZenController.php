@@ -9,6 +9,7 @@ use App\Services\ConsultationAnswerStream;
 use App\Services\ConsultationCreditService;
 use App\Services\ConsultationResponseFormatter;
 use App\Services\ConsultationUsageLimiter;
+use App\Services\DailyZengo;
 use App\Services\PersonalInfoDetector;
 use App\Services\PromptLeakDetector;
 use Closure;
@@ -387,6 +388,11 @@ class ZenController extends Controller
             $isPremiumMember = $user instanceof User && $user->plan === User::PLAN_PREMIUM;
             $topic = null;
             $history = collect();
+            // Handed to the model only when the member recorded how the one thing to try went.
+            $previousAction = $this->latestConsultationWithDailyAction($user);
+            if ($previousAction?->daily_action_outcome === null) {
+                $previousAction = null;
+            }
 
             if ($isPremiumMember) {
                 $topic = $consultationAi->topic($concern);
@@ -413,7 +419,7 @@ class ZenController extends Controller
             // Leaked output is checked before it reaches the reader, the summary call, the database or the session.
             $promptLeakDetector = PromptLeakDetector::fromConfig();
             if ($onAnswerText === null) {
-                $answer = $consultationAi->answer($concern, $isPremiumMember ? $history : null);
+                $answer = $consultationAi->answer($concern, $isPremiumMember ? $history : null, $previousAction);
                 $leakDetection = $promptLeakDetector->detect($answer);
             } else {
                 $answerStream = new ConsultationAnswerStream($promptLeakDetector);
@@ -424,7 +430,7 @@ class ZenController extends Controller
                     }
 
                     return $answerStream->detection() === null;
-                });
+                }, $previousAction);
                 $remainingText = $answerStream->finish();
                 $leakDetection = $answerStream->detection();
                 if ($remainingText !== null && $remainingText !== '') {
@@ -546,7 +552,7 @@ class ZenController extends Controller
     }
 
     /**
-     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null, imageNumber: int, concernMaxLength: int, followUpConsultation: ZenConsultation|null, lastDailyAction: array{id: string, text: string}|null}
+     * @return array{creditSummary: array<string, mixed>|null, guestCredits: int|null, imageNumber: int, concernMaxLength: int, followUpConsultation: ZenConsultation|null, lastDailyAction: array{id: string, text: string, outcome: string|null}|null, dailyZengo: array<string, string>}
      */
     private function consultationFormData(
         Request $request,
@@ -567,6 +573,7 @@ class ZenController extends Controller
             'concernMaxLength' => ZenConsultation::concernMaxLengthFor($user),
             'followUpConsultation' => $this->followUpConsultation($user, $request->query('follow') ?? $request->input('follow_up_of')),
             'lastDailyAction' => $this->lastDailyAction($user),
+            'dailyZengo' => app(DailyZengo::class)->today(),
         ];
     }
 
@@ -589,9 +596,23 @@ class ZenController extends Controller
      * The one thing to try from a member's latest consultation, shown again on the next visit.
      * Guests are left out: their consultations only live in the session.
      *
-     * @return array{id: string, text: string}|null
+     * @return array{id: string, text: string, outcome: string|null}|null
      */
     private function lastDailyAction(?User $user): ?array
+    {
+        $latest = $this->latestConsultationWithDailyAction($user);
+
+        return $latest === null ? null : [
+            'id' => (string) $latest->id,
+            'text' => $latest->daily_action,
+            'outcome' => $latest->daily_action_outcome,
+        ];
+    }
+
+    /**
+     * The member's latest consultation, when it has one thing to try. Null for guests.
+     */
+    private function latestConsultationWithDailyAction(?User $user): ?ZenConsultation
     {
         if (! $user instanceof User) {
             return null;
@@ -603,9 +624,9 @@ class ZenController extends Controller
             $consultations->where('created_at', '>=', now()->subMonths(3));
         }
 
-        $latest = $consultations->orderByDesc('created_at')->orderByDesc('id')->first(['id', 'daily_action']);
+        $latest = $consultations->orderByDesc('created_at')->orderByDesc('id')->first(['id', 'daily_action', 'daily_action_outcome']);
 
-        return filled($latest?->daily_action) ? ['id' => (string) $latest->id, 'text' => $latest->daily_action] : null;
+        return filled($latest?->daily_action) ? $latest : null;
     }
 
     private function guestDeviceToken(Request $request): string

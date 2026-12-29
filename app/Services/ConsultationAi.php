@@ -20,13 +20,14 @@ class ConsultationAi
 
     /**
      * The reading itself. Premium members pass the summaries of their earlier consultations on the
-     * same topic, which may be empty; everyone else passes null.
+     * same topic, which may be empty; everyone else passes null. $previousAction is the member's
+     * latest consultation when they recorded how its one thing to try went.
      *
      * @param  Collection<int, ZenConsultation>|null  $history
      */
-    public function answer(#[\SensitiveParameter] string $concern, ?Collection $history): string
+    public function answer(#[\SensitiveParameter] string $concern, ?Collection $history, ?ZenConsultation $previousAction = null): string
     {
-        $response = $this->createChatCompletion($this->answerParameters($concern, $history));
+        $response = $this->createChatCompletion($this->answerParameters($concern, $history, $previousAction));
 
         $answer = $response->choices[0]->message->content;
         if (! is_string($answer) || trim($answer) === '') {
@@ -43,9 +44,9 @@ class ConsultationAi
      * @param  Collection<int, ZenConsultation>|null  $history
      * @param  Closure(string): bool  $onPiece
      */
-    public function streamAnswer(#[\SensitiveParameter] string $concern, ?Collection $history, Closure $onPiece): string
+    public function streamAnswer(#[\SensitiveParameter] string $concern, ?Collection $history, Closure $onPiece, ?ZenConsultation $previousAction = null): string
     {
-        $stream = OpenAI::chat()->createStreamed($this->withOutputTokenCap($this->answerParameters($concern, $history)));
+        $stream = OpenAI::chat()->createStreamed($this->withOutputTokenCap($this->answerParameters($concern, $history, $previousAction)));
 
         $answer = '';
         foreach ($stream as $response) {
@@ -71,7 +72,7 @@ class ConsultationAi
      * @param  Collection<int, ZenConsultation>|null  $history
      * @return array<string, mixed>
      */
-    private function answerParameters(#[\SensitiveParameter] string $concern, ?Collection $history): array
+    private function answerParameters(#[\SensitiveParameter] string $concern, ?Collection $history, ?ZenConsultation $previousAction = null): array
     {
         return [
             'model' => $this->chatModel(),
@@ -85,15 +86,39 @@ class ConsultationAi
                 ],
                 [
                     'role' => 'user',
-                    'content' => $history !== null
+                    'content' => ($history !== null
                         ? $this->premiumConsultationPrompt($concern, $history)
                         : $this->formatZenPrompt(
                             'concern_user.'.(app()->isLocale('ja') ? 'ja' : 'en'),
                             ['{concern}' => $concern],
-                        ),
+                        )).$this->previousActionNote($previousAction),
                 ],
             ],
         ];
+    }
+
+    /**
+     * Tells the model what the member recorded about the one thing to try from their previous
+     * consultation, so the reading can pick it up. Empty when nothing was recorded.
+     *
+     * Like the personal information judgement below, this text is appended in code because it is
+     * not part of the private prompts.
+     */
+    private function previousActionNote(?ZenConsultation $previousAction): string
+    {
+        $action = $previousAction?->daily_action;
+        $outcome = $previousAction?->daily_action_outcome;
+        if (! is_string($action) || trim($action) === '' || ! array_key_exists((string) $outcome, ZenConsultation::DAILY_ACTION_OUTCOMES)) {
+            return '';
+        }
+
+        if (app()->isLocale('ja')) {
+            return "\n\n【前回の「今日のひとつ」】前回の相談では「{$action}」を提案し、相談者は「".ZenConsultation::DAILY_ACTION_OUTCOMES[$outcome].'」と記録しました。今回の相談に関係するときだけ、短く触れてください。関係しないときは触れないでください。';
+        }
+
+        $recorded = ['done' => 'I did it', 'not_done' => 'I could not do it', 'other' => 'I did something else'][$outcome];
+
+        return "\n\n[The one thing to try from last time] In the previous consultation you suggested \"{$action}\", and the reader recorded: \"{$recorded}\". Mention it briefly only when it relates to this concern; otherwise leave it out.";
     }
 
     public function topic(#[\SensitiveParameter] string $concern): string

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['concern', 'response', 'topic', 'summary', 'share_token_hash', 'share_token', 'share_expires_at', 'contains_personal_info', 'ai_concern_has_personal_info', 'ai_response_has_personal_info', 'image_number', 'zengo', 'zengo_reading', 'zengo_meaning', 'daily_action'])]
+#[Fillable(['concern', 'response', 'topic', 'summary', 'share_token_hash', 'share_token', 'share_expires_at', 'contains_personal_info', 'ai_concern_has_personal_info', 'ai_response_has_personal_info', 'image_number', 'zengo', 'zengo_reading', 'zengo_meaning', 'daily_action', 'daily_action_outcome', 'daily_action_outcome_recorded_at'])]
 #[Hidden(['share_token', 'share_token_hash'])]
 class ZenConsultation extends Model
 {
@@ -19,6 +19,15 @@ class ZenConsultation extends Model
     public const CONCERN_MAX_LENGTH = 200;
 
     public const PREMIUM_CONCERN_MAX_LENGTH = 500;
+
+    /**
+     * What a member can record about the one thing to try, each with its label as a translation key.
+     */
+    public const DAILY_ACTION_OUTCOMES = [
+        'done' => 'できた',
+        'not_done' => 'できなかった',
+        'other' => '別のことをした',
+    ];
 
     public const IMAGE_COUNT = 16;
 
@@ -51,6 +60,7 @@ class ZenConsultation extends Model
             'image_number' => 'integer',
             'share_token' => 'encrypted',
             'share_expires_at' => 'datetime',
+            'daily_action_outcome_recorded_at' => 'datetime',
         ];
     }
 

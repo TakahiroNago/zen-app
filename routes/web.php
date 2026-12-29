@@ -11,7 +11,9 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ConsultationHistoryController;
+use App\Http\Controllers\ConsultationReviewController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DailyZengoController;
 use App\Http\Controllers\SharedConsultationController;
 use App\Http\Controllers\ZenController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -57,6 +59,7 @@ Route::prefix('{locale}')
             ->where('token', '[a-f0-9]{64}')
             ->name('consultations.share');
 
+        Route::get('/daily-zengo', DailyZengoController::class)->name('daily-zengo');
         Route::view('/plans', 'plans')->name('plans');
         Route::view('/about', 'about')->name('about');
 
@@ -77,7 +80,9 @@ Route::prefix('{locale}')
             Route::delete('/billing/plan', [BillingController::class, 'cancelPlanChange'])->middleware(['auth', 'verified'])->name('billing.plan.cancel');
             Route::get('/consultations/sidebar', [ConsultationHistoryController::class, 'sidebar'])->middleware(['auth', 'verified'])->name('consultations.sidebar');
             Route::post('/consultations/search', [ConsultationHistoryController::class, 'search'])->middleware(['auth', 'verified', 'throttle:consultation-search'])->name('consultations.search');
+            Route::get('/review', ConsultationReviewController::class)->middleware(['auth', 'verified'])->name('review');
             Route::get('/consultations/{consultation}', [ConsultationHistoryController::class, 'show'])->name('consultations.show');
+            Route::put('/consultations/{consultation}/daily-action', [ConsultationHistoryController::class, 'recordDailyAction'])->middleware(['auth', 'verified'])->name('consultations.daily-action');
             Route::post('/consultations/{consultation}/share', [ConsultationHistoryController::class, 'share'])->middleware('throttle:30,1')->block(lockSeconds: 10, waitSeconds: 5)->name('consultations.share-link');
             Route::delete('/consultations/{consultation}', [ConsultationHistoryController::class, 'destroy'])->name('consultations.destroy');
         });
