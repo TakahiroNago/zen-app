@@ -1358,8 +1358,26 @@ svg.action-arrow {
 .consultation-waiting-enso {
     --enso-size: 132px;
 
+    position: relative;
     margin-bottom: 18px;
+    overflow: visible;
+    background: none;
+}
+
+/* Only the green disc breathes; the image on it keeps its size. */
+.consultation-waiting-enso::before {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at center, rgb(207 229 221 / 55%), transparent 70%),
+        linear-gradient(145deg, #0a3d35, var(--enso-bg) 58%, #0c453c);
+    content: '';
     animation: consultation-waiting-breathe 8s ease-in-out infinite;
+}
+
+.consultation-waiting-enso img {
+    position: relative;
 }
 
 .consultation-waiting-title {
@@ -1394,7 +1412,7 @@ svg.action-arrow {
 
 @media (prefers-reduced-motion: reduce) {
     .consultation-waiting,
-    .consultation-waiting-enso {
+    .consultation-waiting-enso::before {
         animation: none;
     }
 }
