@@ -79,6 +79,12 @@ return [
     ],
 
     /*
+    | Time zone in which the daily Zen saying (config/zengo.php) moves to the
+    | next one at midnight.
+    */
+    'daily_zengo_timezone' => env('ZEN_DAILY_ZENGO_TIMEZONE', 'Asia/Tokyo'),
+
+    /*
     | Example concerns offered as hint chips on the consultation form. Each
     | entry is a translation key (Japanese source text; see lang/en.json).
     */

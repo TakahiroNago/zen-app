@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use TakahiroNago\AppFoundation\PersonalInfo\PersonalInfoDetectionUnavailable;
 
 class ConsultationHistoryController extends Controller
@@ -73,6 +74,7 @@ class ConsultationHistoryController extends Controller
                 ...app(ConsultationHighlights::class)->fromStored($sessionConsultation),
             ];
             $followUp = 'upsell';
+            $dailyActionOutcome = null;
         } else {
             $user = $request->user();
 
@@ -93,6 +95,7 @@ class ConsultationHistoryController extends Controller
                 $savedConsultation->summary !== null => 'available',
                 default => null,
             };
+            $dailyActionOutcome = $savedConsultation->daily_action_outcome;
         }
 
         // Right after a consultation is answered, its page is the reading with what remains to consult.
@@ -112,7 +115,31 @@ class ConsultationHistoryController extends Controller
             'consultation' => $consultationData,
             'consultationId' => $consultation,
             'followUp' => $followUp,
+            // Only a saved consultation can carry a record of how its one thing to try went.
+            'canRecordDailyAction' => $request->user() instanceof User && ctype_digit($consultation),
+            'dailyActionOutcome' => $dailyActionOutcome,
         ]);
+    }
+
+    /**
+     * Records how the one thing to try from a consultation went. The member can change it later.
+     */
+    public function recordDailyAction(Request $request, string $consultation): RedirectResponse
+    {
+        $validated = $request->validate([
+            'outcome' => ['required', 'string', Rule::in(array_keys(ZenConsultation::DAILY_ACTION_OUTCOMES))],
+        ]);
+        abort_unless(ctype_digit($consultation), 404);
+
+        $savedConsultation = $this->visibleSavedConsultation($request->user(), $consultation);
+        abort_unless(filled($savedConsultation->daily_action), 404);
+
+        $savedConsultation->forceFill([
+            'daily_action_outcome' => $validated['outcome'],
+            'daily_action_outcome_recorded_at' => now(),
+        ])->save();
+
+        return redirect()->back(fallback: route('home'))->with('daily_action_recorded', true);
     }
 
     /**

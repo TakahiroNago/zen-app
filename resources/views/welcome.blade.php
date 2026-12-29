@@ -18,6 +18,9 @@
         @elseif (session('consultation_deleted'))
             @include('partials.toast', ['message' => __('相談の記録を削除しました。')])
         @endif
+        @if (session('daily_action_recorded'))
+            @include('partials.toast', ['message' => __('ひとつの結果を記録しました。')])
+        @endif
         @if (session('consultation_rate_limited'))
             @include('partials.toast', ['message' => session('consultation_rate_limited'), 'type' => 'error'])
         @endif
@@ -156,13 +159,19 @@
                         <div class="daily-action-copy">
                             <h2 class="daily-action-label" id="last-daily-action-heading">{{ __('前回のひとつ') }}</h2>
                             <p class="daily-action-text">{{ $lastDailyAction['text'] }}</p>
+                            @include('partials.daily-action-outcome', ['consultationId' => $lastDailyAction['id'], 'outcome' => $lastDailyAction['outcome']])
                             <p class="last-daily-action-note">
-                                {{ __('試してみて、いかがでしたか。') }}
                                 <a href="{{ route('consultations.show', $lastDailyAction['id']) }}">{{ __('前回のことばを読み返す') }}</a>
                             </p>
                         </div>
                     </section>
                 @endif
+
+                <a class="daily-zengo-teaser" href="{{ route('daily-zengo') }}">
+                    <span class="daily-zengo-teaser-label">{{ __('日めくり禅語') }}</span>
+                    <span class="daily-zengo-teaser-text" lang="ja">{{ $dailyZengo['text'] }}</span>
+                    <span class="daily-zengo-teaser-meaning">{{ $dailyZengo['meaning'] }}</span>
+                </a>
             </div>
         </div>
 

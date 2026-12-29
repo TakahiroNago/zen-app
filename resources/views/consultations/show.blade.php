@@ -6,6 +6,10 @@
 @section('history_sidebar', '1')
 
 @section('content')
+    @if (session('daily_action_recorded'))
+        @include('partials.toast', ['message' => __('ひとつの結果を記録しました。')])
+    @endif
+
     <article class="reading consultation-detail">
         <header class="reading-header">
             <div class="enso-disc">
@@ -32,7 +36,11 @@
             <div class="consultation-copy" id="consultation-copy">{!! app(App\Services\ConsultationResponseFormatter::class)->toHtml($consultation['response']) !!}</div>
         </section>
 
-        @include('partials.consultation-daily-action', ['dailyAction' => $consultation['daily_action'] ?? null])
+        @include('partials.consultation-daily-action', [
+            'dailyAction' => $consultation['daily_action'] ?? null,
+            'outcomeConsultationId' => ($canRecordDailyAction ?? false) ? $consultationId : null,
+            'outcome' => $dailyActionOutcome ?? null,
+        ])
 
         @include('partials.consultation-share', ['consultationId' => $consultationId])
 

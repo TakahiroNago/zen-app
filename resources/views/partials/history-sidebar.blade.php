@@ -26,6 +26,10 @@
         </button>
     </div>
 
+    @auth
+        <a class="history-sidebar-review" href="{{ route('review') }}">{{ __('振り返り') }}</a>
+    @endauth
+
     <h2 class="history-sidebar-heading">{{ __('相談の記録') }}</h2>
 
     @if (auth()->check() && $sidebarConsultations !== [])
