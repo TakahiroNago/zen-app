@@ -36,6 +36,18 @@ test('the plans page advertises the updated lite and premium allowances', functi
         ->assertSee('相談回数無制限');
 });
 
+test('the plans page states the concern length of every plan', function () {
+    $html = $this->get(route('plans'))->assertOk()->getContent();
+
+    expect(substr_count($html, '500文字までの相談文'))->toBe(1)
+        ->and(substr_count($html, '200文字までの相談文'))->toBe(2);
+
+    $this->get('/en/plans')
+        ->assertOk()
+        ->assertSee('Up to 500 characters per consultation')
+        ->assertSee('Up to 200 characters per consultation');
+});
+
 test('signed-in users cannot purchase credits from the plans page', function () {
     config([
         'services.stripe.secret' => 'sk_test',

@@ -33,7 +33,7 @@
                 <p>&bull; {{ __('すべての相談の記録') }}</p>
                 <p>&bull; {{ __('過去の相談を踏まえた回答') }}</p>
                 <p>&bull; {{ __('相談の続きを話せる') }}</p>
-                <p>&bull; {{ __('相談文は:count字まで', ['count' => App\Models\ZenConsultation::PREMIUM_CONCERN_MAX_LENGTH]) }}</p>
+                <p>&bull; {{ __(':count文字までの相談文', ['count' => App\Models\ZenConsultation::PREMIUM_CONCERN_MAX_LENGTH]) }}</p>
                 @if (auth()->check() && auth()->user()->stripe_subscription_id !== null && auth()->user()->plan === \App\Models\User::PLAN_LITE && ! auth()->user()->stripe_cancel_at_period_end && auth()->user()->stripe_scheduled_plan === null && auth()->user()->stripe_scheduled_interval === null && config('services.stripe.secret') && (config('services.stripe.prices.premium') || config('services.stripe.prices.premium_yearly')))
                     <form method="POST" action="{{ route('billing.plan.change') }}" data-plan-change-form>
                         @csrf
@@ -90,6 +90,7 @@
                 <h2>{{ __('ライトプラン') }}</h2>
                 <p>&bull; {{ __('1日10回（最大50回まで引継ぎ）') }}</p>
                 <p>&bull; {{ __('過去3か月の相談の記録') }}</p>
+                <p>&bull; {{ __(':count文字までの相談文', ['count' => App\Models\ZenConsultation::CONCERN_MAX_LENGTH]) }}</p>
                 @if (auth()->check() && auth()->user()->stripe_subscription_id === null && auth()->user()->plan === \App\Models\User::PLAN_FREE && config('services.stripe.secret') && (config('services.stripe.prices.lite') || config('services.stripe.prices.lite_yearly')))
                     <form method="POST" action="{{ route('billing.checkout') }}">
                         @csrf
@@ -125,6 +126,7 @@
                 <h2>{{ __('無料会員') }}</h2>
                 <p>&bull; {{ __('1日1回（回数引継ぎなし）') }}</p>
                 <p>&bull; {{ __('過去3か月（最大50件）までの相談の記録') }}</p>
+                <p>&bull; {{ __(':count文字までの相談文', ['count' => App\Models\ZenConsultation::CONCERN_MAX_LENGTH]) }}</p>
                 @if (auth()->guest())
                     <p><a class="primary-action" href="{{ route('register') }}">→ {{ __('新規登録') }}</a></p>
                 @endif
