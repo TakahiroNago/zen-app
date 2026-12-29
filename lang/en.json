@@ -392,7 +392,7 @@
     "この相談の続きを話す": "Continue this consultation",
     "プレミアムプランでは、この相談の続きを話せます": "With the Premium plan, you can continue this consultation",
     "相談の続きを話せる": "Continue an earlier consultation",
-    "相談文は:count字まで": "Up to :count characters per consultation",
+    ":count文字までの相談文": "Up to :count characters per consultation",
     "個人情報と思われる箇所": "What looks like personal information",
     "前回のひとつ": "One thing from last time",
     "試してみて、いかがでしたか。": "How did it go when you tried it?",

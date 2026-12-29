@@ -2018,7 +2018,7 @@ svg.action-arrow {
     line-height: 1.8;
 }
 
-.plan-card:first-child > p:nth-of-type(-n + 4) {
+.plan-card:first-child > p:nth-of-type(-n + 5) {
     color: var(--gold-text);
 }
 
