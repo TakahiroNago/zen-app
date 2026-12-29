@@ -27,8 +27,6 @@
 
         <p class="daily-zengo-note">{{ $saying['note'] }}</p>
 
-        <p class="page-description">{{ __('ことばは毎日入れ替わります。相談の回数は使いません。') }}</p>
-
         <div class="content-actions">
             <a class="text-link" href="{{ route('home') }}">→ {{ __('このことばを手がかりに、禅師に相談する') }}</a>
         </div>
