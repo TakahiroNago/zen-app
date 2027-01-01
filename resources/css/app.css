@@ -1364,7 +1364,7 @@ svg.action-arrow {
     background: none;
 }
 
-/* Only the green disc breathes; the image on it keeps its size. */
+/* The green disc breathes; the image on it follows with a smaller movement. */
 .consultation-waiting-enso::before {
     position: absolute;
     inset: 0;
@@ -1378,6 +1378,7 @@ svg.action-arrow {
 
 .consultation-waiting-enso img {
     position: relative;
+    animation: consultation-waiting-breathe-image 8s ease-in-out infinite;
 }
 
 .consultation-waiting-title {
@@ -1410,9 +1411,16 @@ svg.action-arrow {
     }
 }
 
+@keyframes consultation-waiting-breathe-image {
+    50% {
+        transform: scale(1.05);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .consultation-waiting,
-    .consultation-waiting-enso::before {
+    .consultation-waiting-enso::before,
+    .consultation-waiting-enso img {
         animation: none;
     }
 }
